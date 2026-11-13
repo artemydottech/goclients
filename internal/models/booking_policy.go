@@ -22,3 +22,18 @@ func (p BookingPolicy) Validate() error {
 	}
 	return nil
 }
+
+func (p BookingPolicy) AllowsBooking(start, now time.Time, loc *time.Location) bool {
+	if start.Before(now.Add(time.Duration(p.MinLeadMinutes) * time.Minute)) {
+		return false
+	}
+	return p.MaxAdvanceDays == 0 || !start.After(now.In(loc).AddDate(0, 0, p.MaxAdvanceDays))
+}
+
+func (p BookingPolicy) AllowsCancellation(start, now time.Time) bool {
+	return p.CancelNoticeMinutes == 0 || !now.After(start.Add(-time.Duration(p.CancelNoticeMinutes)*time.Minute))
+}
+
+func (p BookingPolicy) AllowsReschedule(start, now time.Time) bool {
+	return p.RescheduleNoticeMinutes == 0 || !now.After(start.Add(-time.Duration(p.RescheduleNoticeMinutes)*time.Minute))
+}
