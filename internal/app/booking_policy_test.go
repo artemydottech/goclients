@@ -54,3 +54,13 @@ func TestPolicyBlocksLateActionsWithoutChangingAppointment(t *testing.T) {
 		t.Fatalf("changed: %s %v", raw, err)
 	}
 }
+
+func TestPolicyUpdatesDoNotBreakIdempotentBookingReplay(t *testing.T) {
+	s := newSalon(t)
+	_, id, _ := keyedBooking(t, s, "policy-retry", "")
+	s.api.expect(http.MethodPut, "/companies/"+itoa(s.companyID)+"/booking-policy", policyBody(0, 1, 0, 0), 204)
+	code, retry, replay := keyedBooking(t, s, "policy-retry", "")
+	if code != 201 || retry != id || replay != "true" {
+		t.Fatalf("replay: %d %d %q", code, retry, replay)
+	}
+}
