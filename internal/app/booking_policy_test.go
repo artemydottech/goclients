@@ -1,0 +1,28 @@
+package app
+
+import (
+	"encoding/json"
+	"net/http"
+	"testing"
+
+	"github.com/artemydottech/goclients/internal/models"
+)
+
+func policyBody(lead, horizon, cancel, move int) map[string]any {
+	return map[string]any{"min_lead_minutes": lead, "max_advance_days": horizon, "cancel_notice_minutes": cancel, "reschedule_notice_minutes": move}
+}
+
+func TestBookingPolicyHTTPValidation(t *testing.T) {
+	s := newSalon(t)
+	path := "/companies/" + itoa(s.companyID) + "/booking-policy"
+	s.api.expect(http.MethodPut, path, policyBody(30, 60, 120, 120), 204)
+	raw := s.api.expect(http.MethodGet, path, nil, 200)
+	var p models.BookingPolicy
+	if err := json.Unmarshal(raw, &p); err != nil || p.MinLeadMinutes != 30 {
+		t.Fatalf("policy: %s %v", raw, err)
+	}
+	for _, body := range []any{map[string]any{}, policyBody(-1, 0, 0, 0), policyBody(0, 731, 0, 0), map[string]any{"min_lead_minutes": nil}} {
+		s.api.expect(http.MethodPut, path, body, 400)
+	}
+	s.api.expect(http.MethodGet, "/companies/99999/booking-policy", nil, 404)
+}
