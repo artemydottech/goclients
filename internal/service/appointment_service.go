@@ -98,6 +98,13 @@ func (s *AppointmentService) Reschedule(ctx context.Context, id int, startsAt ti
 		return models.Appointment{}, models.Invalid("only an active appointment can be rescheduled")
 	}
 
+	policy, err := readBookingPolicy(ctx, s.policies, existing.CompanyID)
+	if err != nil {
+		return models.Appointment{}, err
+	}
+	if !policy.AllowsReschedule(existing.StartsAt, s.now()) {
+		return models.Appointment{}, models.Invalid("rescheduling notice period has expired")
+	}
 	candidate := existing
 	candidate.StartsAt = startsAt
 	if employeeID != 0 {
@@ -280,6 +287,15 @@ func (s *AppointmentService) SetStatus(ctx context.Context, id int, status model
 		return models.Invalid("status %s can only be set after the appointment has started", status)
 	}
 
+	if status == models.AppointmentCancelled && existing.Status != status {
+		policy, err := readBookingPolicy(ctx, s.policies, existing.CompanyID)
+		if err != nil {
+			return err
+		}
+		if !policy.AllowsCancellation(existing.StartsAt, s.now()) {
+			return models.Invalid("cancellation notice period has expired")
+		}
+	}
 	return s.repo.UpdateStatus(ctx, id, status)
 }
 
