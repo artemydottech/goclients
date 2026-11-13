@@ -22,3 +22,8 @@ func (r *BookingPolicyRepository) Get(ctx context.Context, id int) (models.Booki
 	}
 	return p, err
 }
+
+func (r *BookingPolicyRepository) Put(ctx context.Context, p models.BookingPolicy) error {
+	_, err := r.db.ExecContext(ctx, `INSERT INTO booking_policies(company_id,min_lead_minutes,max_advance_days,cancel_notice_minutes,reschedule_notice_minutes) VALUES(?,?,?,?,?) ON CONFLICT(company_id) DO UPDATE SET min_lead_minutes=excluded.min_lead_minutes,max_advance_days=excluded.max_advance_days,cancel_notice_minutes=excluded.cancel_notice_minutes,reschedule_notice_minutes=excluded.reschedule_notice_minutes`, p.CompanyID, p.MinLeadMinutes, p.MaxAdvanceDays, p.CancelNoticeMinutes, p.RescheduleNoticeMinutes)
+	return err
+}
