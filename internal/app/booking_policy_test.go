@@ -26,3 +26,17 @@ func TestBookingPolicyHTTPValidation(t *testing.T) {
 	}
 	s.api.expect(http.MethodGet, "/companies/99999/booking-policy", nil, 404)
 }
+
+func TestBookingPolicyLimitsSlotsAndAppointments(t *testing.T) {
+	s := newSalon(t)
+	path := "/companies/" + itoa(s.companyID) + "/booking-policy"
+	s.api.expect(http.MethodPut, path, policyBody(0, 2, 0, 0), 204)
+	if code, _ := s.book(s.at(10, 0)); code != 400 {
+		t.Fatal(code)
+	}
+	if slots := s.slots(); len(slots) != 0 {
+		t.Fatal(slots)
+	}
+	s.api.expect(http.MethodPut, path, policyBody(0, 0, 0, 0), 204)
+	s.mustBook(s.at(10, 0))
+}
