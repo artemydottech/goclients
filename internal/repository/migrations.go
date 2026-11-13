@@ -125,6 +125,10 @@ var migrations = []migration{
  CREATE INDEX IF NOT EXISTS idx_appointment_events_timeline ON appointment_events(appointment_id,id);`)
 		return err
 	}},
+	{12, "store company booking policy", func(ctx context.Context, db *sql.DB) error {
+		_, err := db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS booking_policies(company_id INTEGER PRIMARY KEY REFERENCES companies(id) ON DELETE CASCADE,min_lead_minutes INTEGER NOT NULL DEFAULT 0,max_advance_days INTEGER NOT NULL DEFAULT 0,cancel_notice_minutes INTEGER NOT NULL DEFAULT 0,reschedule_notice_minutes INTEGER NOT NULL DEFAULT 0);`)
+		return err
+	}},
 }
 
 func runMigrations(ctx context.Context, db *sql.DB) error {
