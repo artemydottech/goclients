@@ -19,6 +19,8 @@ func New(db *sql.DB, opts Options) http.Handler {
 	userHandlers := handlers.NewUserHandler(userServ)
 
 	companiesRepo := repository.NewCompanyRepository(db)
+	policyService := service.NewBookingPolicyService(repository.NewBookingPolicyRepository(db), companiesRepo)
+	policyHandler := handlers.NewBookingPolicyHandler(policyService)
 	companiesServ := service.NewCompanyService(companiesRepo)
 	companiesHandlers := handlers.NewCompanyHandler(companiesServ)
 
@@ -79,6 +81,8 @@ func New(db *sql.DB, opts Options) http.Handler {
 	mux.HandleFunc("POST /companies", companiesHandlers.CreateCompany)
 	mux.HandleFunc("GET /companies", companiesHandlers.GetAllCompanies)
 	mux.HandleFunc("GET /companies/{id}", companiesHandlers.GetCompanyById)
+	mux.HandleFunc("GET /companies/{id}/booking-policy", policyHandler.Get)
+	mux.HandleFunc("PUT /companies/{id}/booking-policy", policyHandler.Put)
 	mux.HandleFunc("GET /companies/{id}/report", companyReport.Get)
 	mux.HandleFunc("GET /companies/{id}/report/export", companyReport.Export)
 	mux.HandleFunc("PUT /companies/{id}", companiesHandlers.UpdateCompany)
