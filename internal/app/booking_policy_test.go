@@ -40,3 +40,17 @@ func TestBookingPolicyLimitsSlotsAndAppointments(t *testing.T) {
 	s.api.expect(http.MethodPut, path, policyBody(0, 0, 0, 0), 204)
 	s.mustBook(s.at(10, 0))
 }
+
+func TestPolicyBlocksLateActionsWithoutChangingAppointment(t *testing.T) {
+	s := newSalon(t)
+	id := s.mustBook(s.at(10, 0))
+	path := "/companies/" + itoa(s.companyID) + "/booking-policy"
+	s.api.expect(http.MethodPut, path, policyBody(0, 0, 43200, 43200), 204)
+	s.api.expect(http.MethodPut, "/appointments/"+itoa(id)+"/status", map[string]any{"status": "cancelled"}, 400)
+	s.api.expect(http.MethodPut, "/appointments/"+itoa(id)+"/time", map[string]any{"starts_at": s.at(11, 0)}, 400)
+	raw := s.api.expect(http.MethodGet, "/appointments/"+itoa(id), nil, 200)
+	var got models.Appointment
+	if err := json.Unmarshal(raw, &got); err != nil || got.Status != models.AppointmentPending || !got.StartsAt.Equal(s.at(10, 0)) {
+		t.Fatalf("changed: %s %v", raw, err)
+	}
+}
