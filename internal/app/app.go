@@ -58,7 +58,7 @@ func New(db *sql.DB, opts Options) http.Handler {
 	appointmentSearch := handlers.NewAppointmentSearchHandler(service.NewAppointmentSearchService(appointmentsRepo))
 	companyReport := handlers.NewCompanyReportHandler(service.NewCompanyReportService(appointmentsRepo, companiesRepo))
 	slotsServ := service.NewSlotsService(
-		schedulesServ, appointmentsRepo, employeesRepo, servicesRepo, assignmentsRepo, companiesRepo, timeOffRepo,
+		schedulesServ, appointmentsRepo, employeesRepo, servicesRepo, assignmentsRepo, companiesRepo, timeOffRepo, policyService,
 	)
 	schedulesHandlers := handlers.NewScheduleHandler(schedulesServ, slotsServ)
 	availability := handlers.NewAvailabilityHandler(service.NewAvailabilityService(servicesRepo, assignmentsRepo, slotsServ))

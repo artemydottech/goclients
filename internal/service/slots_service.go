@@ -27,6 +27,7 @@ type SlotsService struct {
 	companies   CompanyLookup
 	timeOff     TimeOffCalendar
 	now         func() time.Time
+	policies    []BookingPolicyReader
 }
 
 type CompanyLookup interface {
@@ -41,6 +42,7 @@ func NewSlotsService(
 	assignments Assignments,
 	companies CompanyLookup,
 	timeOff TimeOffCalendar,
+	policies ...BookingPolicyReader,
 ) *SlotsService {
 	return &SlotsService{
 		schedule:    schedule,
@@ -51,6 +53,7 @@ func NewSlotsService(
 		companies:   companies,
 		timeOff:     timeOff,
 		now:         time.Now,
+		policies:    policies,
 	}
 }
 
@@ -122,12 +125,16 @@ func (s *SlotsService) FreeSlots(ctx context.Context, employeeID, serviceID int,
 
 	duration := time.Duration(item.Duration) * time.Minute
 	now := s.now()
+	policy, err := readBookingPolicy(ctx, s.policies, employee.CompanyID)
+	if err != nil {
+		return nil, err
+	}
 	slots := []time.Time{}
 
 	stepDuration := time.Duration(step) * time.Minute
 
 	for start := opens; !start.Add(duration).After(closes); start = start.Add(stepDuration) {
-		if !start.After(now) {
+		if !start.After(now) || !policy.AllowsBooking(start, now, loc) {
 			continue
 		}
 
