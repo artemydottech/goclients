@@ -49,7 +49,7 @@ func New(db *sql.DB, opts Options) http.Handler {
 
 	appointmentsRepo := repository.NewAppointmentRepository(db)
 	appointmentsServ := service.NewAppointmentService(
-		appointmentsRepo, clientsRepo, employeesRepo, servicesRepo, assignmentsRepo, schedulesServ, companiesRepo, timeOffRepo,
+		appointmentsRepo, clientsRepo, employeesRepo, servicesRepo, assignmentsRepo, schedulesServ, companiesRepo, timeOffRepo, policyService,
 	)
 	appointmentsHandlers := handlers.NewAppointmentHandler(appointmentsServ)
 	appointmentHistory := handlers.NewAppointmentHistoryHandler(service.NewAppointmentHistoryService(appointmentsRepo, appointmentsRepo))

@@ -40,6 +40,7 @@ type AppointmentService struct {
 	companies   CompanyLookup
 	timeOff     TimeOffCalendar
 	now         func() time.Time
+	policies    []BookingPolicyReader
 }
 
 func NewAppointmentService(
@@ -51,6 +52,7 @@ func NewAppointmentService(
 	schedule Schedule,
 	companies CompanyLookup,
 	timeOff TimeOffCalendar,
+	policies ...BookingPolicyReader,
 ) *AppointmentService {
 	return &AppointmentService{
 		repo:        repo,
@@ -62,6 +64,7 @@ func NewAppointmentService(
 		companies:   companies,
 		timeOff:     timeOff,
 		now:         time.Now,
+		policies:    policies,
 	}
 }
 
@@ -191,6 +194,13 @@ func (s *AppointmentService) prepare(ctx context.Context, a models.Appointment) 
 		return a, err
 	}
 
+	policy, err := readBookingPolicy(ctx, s.policies, employee.CompanyID)
+	if err != nil {
+		return a, err
+	}
+	if !policy.AllowsBooking(a.StartsAt, s.now(), loc) {
+		return a, models.Invalid("appointment violates the company booking window")
+	}
 	local := a.StartsAt.In(loc)
 	day := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, loc)
 
