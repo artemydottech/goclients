@@ -28,3 +28,24 @@ func TestBookingPolicyRoundTripAndIsolation(t *testing.T) {
 		t.Fatalf("isolation: %+v %v", other, err)
 	}
 }
+
+func TestBookingPolicyCancellationAndCascade(t *testing.T) {
+	f := newReminderFixture(t)
+	r := NewBookingPolicyRepository(f.db)
+	ctx := context.Background()
+	if err := r.Put(ctx, models.BookingPolicy{CompanyID: f.companyID, MinLeadMinutes: 10}); err != nil {
+		t.Fatal(err)
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if _, err := r.Get(cancelled, f.companyID); err == nil {
+		t.Fatal("cancel ignored")
+	}
+	if err := NewCompanyRepository(f.db).DeleteCompanyById(ctx, f.companyID); err != nil {
+		t.Fatal(err)
+	}
+	var n int
+	if err := f.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM booking_policies").Scan(&n); err != nil || n != 0 {
+		t.Fatalf("cascade: %d %v", n, err)
+	}
+}
