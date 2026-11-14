@@ -112,3 +112,22 @@ func TestConcurrentMergeRetriesReturnOneAuditRecord(t *testing.T) {
 		t.Fatalf("duplicates: %+v %v", events, err)
 	}
 }
+
+func TestMergeFailureRollsBackMovedAppointments(t *testing.T) {
+	f, r, target := mergeFixture(t)
+	ctx := context.Background()
+	id := f.book(t, time.Now().Add(time.Hour), models.AppointmentPending)
+	if _, err := f.db.ExecContext(ctx, `CREATE TRIGGER reject_merge BEFORE INSERT ON client_merges BEGIN SELECT RAISE(ABORT,'merge audit failed'); END;`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Merge(ctx, f.clientID, models.ClientMergeRequest{TargetID: target}); err == nil {
+		t.Fatal("expected rollback")
+	}
+	a, err := f.repo.GetAppointmentById(ctx, id)
+	if err != nil || a.ClientID != f.clientID {
+		t.Fatalf("partial move: %+v %v", a, err)
+	}
+	if _, err := r.GetClientById(ctx, f.clientID); err != nil {
+		t.Fatal(err)
+	}
+}
