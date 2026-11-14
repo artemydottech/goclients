@@ -199,3 +199,22 @@ func TestDeletingMergeTargetCleansAuditWithoutForeignLeaks(t *testing.T) {
 		t.Fatalf("cascade: %d %v", n, err)
 	}
 }
+
+func TestChainedMergesKeepAllSourceContacts(t *testing.T) {
+	f, r, target := mergeFixture(t)
+	ctx := context.Background()
+	if _, err := r.Merge(ctx, f.clientID, models.ClientMergeRequest{TargetID: target}); err != nil {
+		t.Fatal(err)
+	}
+	next, err := r.Create(ctx, models.Client{CompanyID: f.companyID, Name: "Final", Phone: "79995555555"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Merge(ctx, target, models.ClientMergeRequest{TargetID: int(next)}); err != nil {
+		t.Fatal(err)
+	}
+	events, err := r.GetMergeHistory(ctx, int(next), models.Page{})
+	if err != nil || len(events) != 2 {
+		t.Fatalf("lost original contacts: %+v %v", events, err)
+	}
+}

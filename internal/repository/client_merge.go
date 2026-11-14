@@ -99,6 +99,9 @@ func (r *ClientRepository) Merge(ctx context.Context, source int, request models
 	if _, err := tx.ExecContext(ctx, "INSERT OR IGNORE INTO client_tags(client_id,tag) SELECT ?,tag FROM client_tags WHERE client_id=?", request.TargetID, source); err != nil {
 		return models.ClientMergeResult{}, err
 	}
+	if _, err := tx.ExecContext(ctx, "UPDATE client_merges SET target_id=? WHERE target_id=?", request.TargetID, source); err != nil {
+		return models.ClientMergeResult{}, err
+	}
 	raw, err := json.Marshal(p.Source)
 	if err != nil {
 		return models.ClientMergeResult{}, err
