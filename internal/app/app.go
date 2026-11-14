@@ -37,6 +37,7 @@ func New(db *sql.DB, opts Options) http.Handler {
 	assignmentsHandlers := handlers.NewAssignmentHandler(assignmentsServ)
 
 	clientsRepo := repository.NewClientRepository(db)
+	clientMerge := handlers.NewClientMergeHandler(service.NewClientMergeService(clientsRepo, clientsRepo))
 	clientsServ := service.NewClientService(clientsRepo)
 	clientsHandlers := handlers.NewClientHandler(clientsServ)
 	clientSearch := handlers.NewClientSearchHandler(service.NewClientSearchService(clientsRepo))
@@ -109,6 +110,9 @@ func New(db *sql.DB, opts Options) http.Handler {
 	mux.HandleFunc("GET /clients/search", clientSearch.Search)
 	mux.HandleFunc("GET /clients/export", clientSearch.Export)
 	mux.HandleFunc("GET /clients/{id}", clientsHandlers.GetClientById)
+	mux.HandleFunc("POST /clients/{id}/merge-preview", clientMerge.Preview)
+	mux.HandleFunc("POST /clients/{id}/merge", clientMerge.Merge)
+	mux.HandleFunc("GET /clients/{id}/merges", clientMerge.History)
 	mux.HandleFunc("GET /clients/{id}/tags", clientTags.Get)
 	mux.HandleFunc("PUT /clients/{id}/tags", clientTags.Replace)
 	mux.HandleFunc("PUT /clients/{id}", clientsHandlers.UpdateClient)
