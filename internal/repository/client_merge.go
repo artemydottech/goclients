@@ -80,6 +80,15 @@ func (r *ClientRepository) Merge(ctx context.Context, source int, request models
 	if _, err := tx.ExecContext(ctx, "UPDATE clients SET name=name WHERE id IN (?,?)", source, request.TargetID); err != nil {
 		return models.ClientMergeResult{}, err
 	}
+	var replay models.ClientMergeResult
+	replayErr := tx.QueryRowContext(ctx, "SELECT id,source_id,target_id,appointments_moved,tags_added FROM client_merges WHERE source_id=? AND target_id=?", source, request.TargetID).Scan(&replay.ID, &replay.SourceID, &replay.TargetID, &replay.AppointmentsMoved, &replay.TagsAdded)
+	if replayErr == nil {
+		replay.Replayed = true
+		return replay, nil
+	}
+	if replayErr != sql.ErrNoRows {
+		return models.ClientMergeResult{}, replayErr
+	}
 	p, err := previewMerge(ctx, tx, source, request.TargetID)
 	if err != nil {
 		return models.ClientMergeResult{}, err
