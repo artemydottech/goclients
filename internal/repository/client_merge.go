@@ -3,6 +3,8 @@ package repository
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
+	"time"
 
 	"github.com/artemydottech/goclients/internal/models"
 )
@@ -64,4 +66,44 @@ func (r *ClientRepository) PreviewMerge(ctx context.Context, source, target int)
 	}
 	defer tx.Rollback()
 	return previewMerge(ctx, tx, source, target)
+}
+
+func (r *ClientRepository) Merge(ctx context.Context, source int, request models.ClientMergeRequest) (models.ClientMergeResult, error) {
+	if err := request.Validate(source); err != nil {
+		return models.ClientMergeResult{}, err
+	}
+	tx, err := r.db.BeginTx(ctx, nil)
+	if err != nil {
+		return models.ClientMergeResult{}, err
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, "UPDATE clients SET name=name WHERE id IN (?,?)", source, request.TargetID); err != nil {
+		return models.ClientMergeResult{}, err
+	}
+	p, err := previewMerge(ctx, tx, source, request.TargetID)
+	if err != nil {
+		return models.ClientMergeResult{}, err
+	}
+	if _, err := tx.ExecContext(ctx, "UPDATE appointments SET client_id=? WHERE client_id=?", request.TargetID, source); err != nil {
+		return models.ClientMergeResult{}, err
+	}
+	if _, err := tx.ExecContext(ctx, "INSERT OR IGNORE INTO client_tags(client_id,tag) SELECT ?,tag FROM client_tags WHERE client_id=?", request.TargetID, source); err != nil {
+		return models.ClientMergeResult{}, err
+	}
+	raw, err := json.Marshal(p.Source)
+	if err != nil {
+		return models.ClientMergeResult{}, err
+	}
+	result, err := tx.ExecContext(ctx, "INSERT INTO client_merges(company_id,source_id,target_id,source_json,appointments_moved,tags_added,reason,merged_at) VALUES(?,?,?,?,?,?,?,?)", p.Source.CompanyID, source, request.TargetID, string(raw), p.Appointments, len(p.TagsToAdd), request.Reason, time.Now().UTC().Format(time.RFC3339Nano))
+	if err != nil {
+		return models.ClientMergeResult{}, err
+	}
+	id, err := result.LastInsertId()
+	if err != nil {
+		return models.ClientMergeResult{}, err
+	}
+	if _, err := tx.ExecContext(ctx, "DELETE FROM clients WHERE id=?", source); err != nil {
+		return models.ClientMergeResult{}, err
+	}
+	return models.ClientMergeResult{ID: id, SourceID: source, TargetID: request.TargetID, AppointmentsMoved: p.Appointments, TagsAdded: len(p.TagsToAdd)}, tx.Commit()
 }
