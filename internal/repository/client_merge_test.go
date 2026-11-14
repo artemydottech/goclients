@@ -180,3 +180,22 @@ func TestMergeHistoryPagingAndTagLimits(t *testing.T) {
 		t.Fatalf("page: %+v %v", events, err)
 	}
 }
+
+func TestDeletingMergeTargetCleansAuditWithoutForeignLeaks(t *testing.T) {
+	f, r, target := mergeFixture(t)
+	ctx := context.Background()
+	if _, err := r.Merge(ctx, f.clientID, models.ClientMergeRequest{TargetID: target}); err != nil {
+		t.Fatal(err)
+	}
+	events, err := r.GetMergeHistory(ctx, target+999, models.Page{})
+	if err != nil || len(events) != 0 {
+		t.Fatalf("foreign history: %+v %v", events, err)
+	}
+	if err := r.DeleteClientById(ctx, target); err != nil {
+		t.Fatal(err)
+	}
+	var n int
+	if err := f.db.QueryRowContext(ctx, "SELECT COUNT(*) FROM client_merges").Scan(&n); err != nil || n != 0 {
+		t.Fatalf("cascade: %d %v", n, err)
+	}
+}
