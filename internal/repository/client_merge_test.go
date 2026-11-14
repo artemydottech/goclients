@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -76,5 +77,38 @@ func TestMergeUnionsTagsAndPreservesSourceContactSnapshot(t *testing.T) {
 	events, err := r.GetMergeHistory(ctx, target, models.Page{})
 	if err != nil || len(events) != 1 || events[0].Source.Phone != "79990000000" || events[0].Reason != "duplicate" {
 		t.Fatalf("audit: %+v %v", events, err)
+	}
+}
+
+func TestConcurrentMergeRetriesReturnOneAuditRecord(t *testing.T) {
+	f, r, target := mergeFixture(t)
+	var wg sync.WaitGroup
+	ids := make(chan int64, 8)
+	for range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			result, err := r.Merge(context.Background(), f.clientID, models.ClientMergeRequest{TargetID: target})
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			ids <- result.ID
+		}()
+	}
+	wg.Wait()
+	close(ids)
+	var first int64
+	for id := range ids {
+		if first == 0 {
+			first = id
+		}
+		if id != first {
+			t.Fatalf("different merge ids: %d %d", first, id)
+		}
+	}
+	events, err := r.GetMergeHistory(context.Background(), target, models.Page{})
+	if err != nil || len(events) != 1 {
+		t.Fatalf("duplicates: %+v %v", events, err)
 	}
 }
