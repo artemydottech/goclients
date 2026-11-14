@@ -152,3 +152,31 @@ func TestMergeRejectsCrossCompanyTargetsAndCancelledContexts(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestMergeHistoryPagingAndTagLimits(t *testing.T) {
+	f, r, target := mergeFixture(t)
+	ctx := context.Background()
+	tags := []string{}
+	for i := 0; i < 20; i++ {
+		tags = append(tags, string(rune('a'+i)))
+	}
+	if err := r.ReplaceClientTags(ctx, target, tags); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.ReplaceClientTags(ctx, f.clientID, []string{"extra"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.PreviewMerge(ctx, f.clientID, target); err == nil {
+		t.Fatal("tag limit ignored")
+	}
+	if err := r.ReplaceClientTags(ctx, f.clientID, []string{}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Merge(ctx, f.clientID, models.ClientMergeRequest{TargetID: target}); err != nil {
+		t.Fatal(err)
+	}
+	events, err := r.GetMergeHistory(ctx, target, models.Page{Limit: 1, Offset: 1})
+	if err != nil || len(events) != 0 {
+		t.Fatalf("page: %+v %v", events, err)
+	}
+}
