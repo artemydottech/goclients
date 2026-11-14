@@ -131,3 +131,24 @@ func TestMergeFailureRollsBackMovedAppointments(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestMergeRejectsCrossCompanyTargetsAndCancelledContexts(t *testing.T) {
+	f, r, _ := mergeFixture(t)
+	ctx := context.Background()
+	company, err := NewCompanyRepository(f.db).Create(ctx, models.Company{Name: "Other"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	target, err := r.Create(ctx, models.Client{CompanyID: int(company), Name: "Other", Phone: "79994444444"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Merge(ctx, f.clientID, models.ClientMergeRequest{TargetID: int(target)}); err == nil {
+		t.Fatal("cross-company merge")
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if _, err := r.PreviewMerge(cancelled, f.clientID, int(target)); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+}
