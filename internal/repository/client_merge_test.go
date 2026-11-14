@@ -55,3 +55,26 @@ func TestMergePreservesAppointmentsAndTargetContacts(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func TestMergeUnionsTagsAndPreservesSourceContactSnapshot(t *testing.T) {
+	f, r, target := mergeFixture(t)
+	ctx := context.Background()
+	if err := r.ReplaceClientTags(ctx, f.clientID, []string{"new", "vip"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.ReplaceClientTags(ctx, target, []string{"vip"}); err != nil {
+		t.Fatal(err)
+	}
+	result, err := r.Merge(ctx, f.clientID, models.ClientMergeRequest{TargetID: target, Reason: "duplicate"})
+	if err != nil || result.TagsAdded != 1 {
+		t.Fatalf("union: %+v %v", result, err)
+	}
+	tags, err := r.GetClientTags(ctx, target)
+	if err != nil || len(tags) != 2 {
+		t.Fatalf("tags: %+v %v", tags, err)
+	}
+	events, err := r.GetMergeHistory(ctx, target, models.Page{})
+	if err != nil || len(events) != 1 || events[0].Source.Phone != "79990000000" || events[0].Reason != "duplicate" {
+		t.Fatalf("audit: %+v %v", events, err)
+	}
+}
