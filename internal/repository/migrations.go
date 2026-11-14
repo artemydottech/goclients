@@ -129,6 +129,10 @@ var migrations = []migration{
 		_, err := db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS booking_policies(company_id INTEGER PRIMARY KEY REFERENCES companies(id) ON DELETE CASCADE,min_lead_minutes INTEGER NOT NULL DEFAULT 0,max_advance_days INTEGER NOT NULL DEFAULT 0,cancel_notice_minutes INTEGER NOT NULL DEFAULT 0,reschedule_notice_minutes INTEGER NOT NULL DEFAULT 0);`)
 		return err
 	}},
+	{13, "audit merged client records", func(ctx context.Context, db *sql.DB) error {
+		_, err := db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS client_merges(id INTEGER PRIMARY KEY AUTOINCREMENT,company_id INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,source_id INTEGER NOT NULL UNIQUE,target_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,source_json TEXT NOT NULL,appointments_moved INTEGER NOT NULL,tags_added INTEGER NOT NULL,reason TEXT NOT NULL,merged_at TEXT NOT NULL);CREATE INDEX IF NOT EXISTS idx_client_merges_target ON client_merges(target_id,id);`)
+		return err
+	}},
 }
 
 func runMigrations(ctx context.Context, db *sql.DB) error {
