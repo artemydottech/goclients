@@ -88,3 +88,14 @@ func (h *PaymentHandler) Refund(w http.ResponseWriter, r *http.Request) {
 		writeStatusJSON(w, 201, result)
 	}
 }
+
+func (h *PaymentHandler) Get(w http.ResponseWriter, r *http.Request) {
+	id, ok := pathID(w, r)
+	if !ok {
+		return
+	}
+	entry, err := h.service.Get(r.Context(), int64(id))
+	if !paymentError(w, r, err) {
+		writeJSON(w, entry)
+	}
+}

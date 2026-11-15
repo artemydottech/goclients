@@ -128,6 +128,7 @@ func New(db *sql.DB, opts Options) http.Handler {
 	mux.HandleFunc("GET /appointments/{id}/payments", payments.Ledger)
 	mux.HandleFunc("POST /appointments/{id}/payments", payments.Pay)
 	mux.HandleFunc("POST /payments/{id}/refund", payments.Refund)
+	mux.HandleFunc("GET /payments/{id}", payments.Get)
 	mux.HandleFunc("GET /appointments/{id}/history", appointmentHistory.List)
 	mux.HandleFunc("PUT /appointments/{id}/status", appointmentsHandlers.SetStatus)
 	mux.HandleFunc("PUT /appointments/{id}/comment", appointmentComment.Update)
