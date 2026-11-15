@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"sync"
 	"testing"
 	"time"
 
@@ -78,5 +79,35 @@ func TestPaymentKeysReplayAndRejectChangedPayloads(t *testing.T) {
 	request.AmountMinor++
 	if _, err := f.repo.AddPaymentEntry(ctx, id, request); !errors.Is(err, models.ErrConflict) {
 		t.Fatalf("key conflict: %v", err)
+	}
+}
+
+func TestConcurrentPaymentsCannotOverdrawOutstandingBalance(t *testing.T) {
+	f, id := paymentFixture(t)
+	ctx := context.Background()
+	var wg sync.WaitGroup
+	success := make(chan bool, 2)
+	for _, key := range []string{"a", "b"} {
+		wg.Add(1)
+		go func(key string) {
+			defer wg.Done()
+			_, err := f.repo.AddPaymentEntry(ctx, id, payRequest(key, 70000))
+			success <- err == nil
+		}(key)
+	}
+	wg.Wait()
+	close(success)
+	count := 0
+	for ok := range success {
+		if ok {
+			count++
+		}
+	}
+	if count != 1 {
+		t.Fatalf("successful payments: %d", count)
+	}
+	ledger, err := f.repo.GetPaymentLedger(ctx, id, models.Page{})
+	if err != nil || ledger.PaidMinor != 70000 {
+		t.Fatalf("ledger: %+v %v", ledger, err)
 	}
 }
