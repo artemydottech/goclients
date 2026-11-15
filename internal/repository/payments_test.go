@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -59,5 +60,23 @@ func TestRefundsCannotExceedTheOriginalPayment(t *testing.T) {
 	ledger, err := f.repo.GetPaymentLedger(ctx, id, models.Page{})
 	if err != nil || ledger.RefundedMinor != 25000 || ledger.OutstandingMinor != 85000 {
 		t.Fatalf("refund ledger: %+v %v", ledger, err)
+	}
+}
+
+func TestPaymentKeysReplayAndRejectChangedPayloads(t *testing.T) {
+	f, id := paymentFixture(t)
+	ctx := context.Background()
+	request := payRequest("same", 10000)
+	first, err := f.repo.AddPaymentEntry(ctx, id, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	retry, err := f.repo.AddPaymentEntry(ctx, id, request)
+	if err != nil || retry.ID != first.ID || !retry.Replayed {
+		t.Fatalf("replay: %+v %v", retry, err)
+	}
+	request.AmountMinor++
+	if _, err := f.repo.AddPaymentEntry(ctx, id, request); !errors.Is(err, models.ErrConflict) {
+		t.Fatalf("key conflict: %v", err)
 	}
 }
