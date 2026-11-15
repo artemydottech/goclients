@@ -39,3 +39,25 @@ func TestPartialPaymentsAndOutstandingBalance(t *testing.T) {
 		t.Fatal("overpayment accepted")
 	}
 }
+
+func TestRefundsCannotExceedTheOriginalPayment(t *testing.T) {
+	f, id := paymentFixture(t)
+	ctx := context.Background()
+	paid, err := f.repo.AddPaymentEntry(ctx, id, payRequest("paid", 40000))
+	if err != nil {
+		t.Fatal(err)
+	}
+	refund := models.PaymentRequest{Kind: "refund", AmountMinor: 25000, Method: "card", RefundOf: paid.ID, Key: "refund"}
+	if _, err := f.repo.AddPaymentEntry(ctx, id, refund); err != nil {
+		t.Fatal(err)
+	}
+	refund.Key = "extra"
+	refund.AmountMinor = 15001
+	if _, err := f.repo.AddPaymentEntry(ctx, id, refund); err == nil {
+		t.Fatal("over-refund accepted")
+	}
+	ledger, err := f.repo.GetPaymentLedger(ctx, id, models.Page{})
+	if err != nil || ledger.RefundedMinor != 25000 || ledger.OutstandingMinor != 85000 {
+		t.Fatalf("refund ledger: %+v %v", ledger, err)
+	}
+}
