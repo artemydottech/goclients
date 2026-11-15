@@ -111,3 +111,23 @@ func TestConcurrentPaymentsCannotOverdrawOutstandingBalance(t *testing.T) {
 		t.Fatalf("ledger: %+v %v", ledger, err)
 	}
 }
+
+func TestPaymentFailureAndCancelledContextLeaveNoReceipt(t *testing.T) {
+	f, id := paymentFixture(t)
+	ctx := context.Background()
+	if _, err := f.db.Exec(`CREATE TRIGGER reject_payment BEFORE INSERT ON payments BEGIN SELECT RAISE(ABORT,'payment storage unavailable'); END;`); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.repo.AddPaymentEntry(ctx, id, payRequest("failure", 10000)); err == nil {
+		t.Fatal("expected failure")
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if _, err := f.repo.GetPaymentLedger(cancelled, id, models.Page{}); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	ledger, err := f.repo.GetPaymentLedger(ctx, id, models.Page{})
+	if err != nil || ledger.EntryCount != 0 {
+		t.Fatalf("partial receipt: %+v %v", ledger, err)
+	}
+}
