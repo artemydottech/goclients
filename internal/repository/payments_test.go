@@ -131,3 +131,25 @@ func TestPaymentFailureAndCancelledContextLeaveNoReceipt(t *testing.T) {
 		t.Fatalf("partial receipt: %+v %v", ledger, err)
 	}
 }
+
+func TestCancelledBookingsAllowRefundsButRejectNewPayments(t *testing.T) {
+	f, id := paymentFixture(t)
+	ctx := context.Background()
+	payment, err := f.repo.AddPaymentEntry(ctx, id, payRequest("pay", 10000))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.repo.UpdateStatus(ctx, id, models.AppointmentCancelled); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.repo.AddPaymentEntry(ctx, id, payRequest("new", 1000)); err == nil {
+		t.Fatal("cancelled payment accepted")
+	}
+	if _, err := f.repo.AddPaymentEntry(ctx, id, models.PaymentRequest{Kind: "refund", AmountMinor: 10000, Method: "card", RefundOf: payment.ID, Key: "return"}); err != nil {
+		t.Fatal(err)
+	}
+	ledger, err := f.repo.GetPaymentLedger(ctx, id, models.Page{Limit: 1})
+	if err != nil || ledger.EntryCount != 2 || len(ledger.Entries) != 1 || ledger.OutstandingMinor != 100000 {
+		t.Fatalf("paged balance: %+v %v", ledger, err)
+	}
+}
