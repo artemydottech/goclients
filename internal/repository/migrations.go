@@ -133,6 +133,10 @@ var migrations = []migration{
 		_, err := db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS client_merges(id INTEGER PRIMARY KEY AUTOINCREMENT,company_id INTEGER NOT NULL REFERENCES companies(id) ON DELETE CASCADE,source_id INTEGER NOT NULL UNIQUE,target_id INTEGER NOT NULL REFERENCES clients(id) ON DELETE CASCADE,source_json TEXT NOT NULL,appointments_moved INTEGER NOT NULL,tags_added INTEGER NOT NULL,reason TEXT NOT NULL,merged_at TEXT NOT NULL);CREATE INDEX IF NOT EXISTS idx_client_merges_target ON client_merges(target_id,id);`)
 		return err
 	}},
+	{14, "store payment and refund receipts", func(ctx context.Context, db *sql.DB) error {
+		_, err := db.ExecContext(ctx, `CREATE TABLE IF NOT EXISTS payments(id INTEGER PRIMARY KEY AUTOINCREMENT,appointment_id INTEGER NOT NULL REFERENCES appointments(id) ON DELETE CASCADE,kind TEXT NOT NULL CHECK(kind IN ('payment','refund')),amount_minor INTEGER NOT NULL CHECK(amount_minor>0),method TEXT NOT NULL CHECK(method IN ('cash','card','transfer')),comment TEXT NOT NULL DEFAULT '',refund_of INTEGER REFERENCES payments(id) ON DELETE CASCADE,request_key TEXT NOT NULL,created_at TEXT NOT NULL,UNIQUE(appointment_id,request_key));CREATE INDEX IF NOT EXISTS idx_payments_appointment ON payments(appointment_id,id);CREATE INDEX IF NOT EXISTS idx_payments_refund ON payments(refund_of);`)
+		return err
+	}},
 }
 
 func runMigrations(ctx context.Context, db *sql.DB) error {
