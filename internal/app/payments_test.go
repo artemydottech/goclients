@@ -35,3 +35,15 @@ func TestPaymentHTTPRejectsInvalidMoneyAndMissingParents(t *testing.T) {
 	s.api.expect(http.MethodGet, "/appointments/999999/payments", nil, 404)
 	s.api.expect(http.MethodPost, "/payments/999999/refund", map[string]any{"amount_minor": 100}, 404)
 }
+
+func TestPaymentReceiptInspectionAndRefundParentValidation(t *testing.T) {
+	s := newSalon(t)
+	id := s.mustBook(s.at(10, 0))
+	raw := s.api.expect(http.MethodPost, "/appointments/"+itoa(id)+"/payments", map[string]any{"amount_minor": 10000, "method": "cash"}, 201)
+	receipt := decodeID(t, raw)
+	s.api.expect(http.MethodGet, "/payments/"+itoa(receipt), nil, 200)
+	raw = s.api.expect(http.MethodPost, "/payments/"+itoa(receipt)+"/refund", map[string]any{"amount_minor": 1000}, 201)
+	refund := decodeID(t, raw)
+	s.api.expect(http.MethodPost, "/payments/"+itoa(refund)+"/refund", map[string]any{"amount_minor": 100}, 400)
+	s.api.expect(http.MethodGet, "/payments/0", nil, 400)
+}
