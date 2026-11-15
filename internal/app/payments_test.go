@@ -24,3 +24,14 @@ func TestPaymentAndRefundHTTP(t *testing.T) {
 		t.Fatalf("ledger: %s %v", raw, err)
 	}
 }
+
+func TestPaymentHTTPRejectsInvalidMoneyAndMissingParents(t *testing.T) {
+	s := newSalon(t)
+	id := s.mustBook(s.at(10, 0))
+	path := "/appointments/" + itoa(id) + "/payments"
+	for _, body := range []any{map[string]any{}, map[string]any{"amount_minor": 1.5, "method": "cash"}, map[string]any{"amount_minor": -1, "method": "cash"}, map[string]any{"amount_minor": 100001, "method": "cash"}, map[string]any{"amount_minor": 100, "method": "bitcoin"}} {
+		s.api.expect(http.MethodPost, path, body, 400)
+	}
+	s.api.expect(http.MethodGet, "/appointments/999999/payments", nil, 404)
+	s.api.expect(http.MethodPost, "/payments/999999/refund", map[string]any{"amount_minor": 100}, 404)
+}
