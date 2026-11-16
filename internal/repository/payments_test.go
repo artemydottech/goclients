@@ -153,3 +153,25 @@ func TestCancelledBookingsAllowRefundsButRejectNewPayments(t *testing.T) {
 		t.Fatalf("paged balance: %+v %v", ledger, err)
 	}
 }
+
+func TestRefundRetriesDoNotConsumeRemainingRefundBalance(t *testing.T) {
+	f, id := paymentFixture(t)
+	ctx := context.Background()
+	payment, err := f.repo.AddPaymentEntry(ctx, id, payRequest("paid", 40000))
+	if err != nil {
+		t.Fatal(err)
+	}
+	request := models.PaymentRequest{Kind: "refund", AmountMinor: 40000, Method: "card", RefundOf: payment.ID, Key: "full-refund"}
+	first, err := f.repo.AddPaymentEntry(ctx, id, request)
+	if err != nil {
+		t.Fatal(err)
+	}
+	retry, err := f.repo.AddPaymentEntry(ctx, id, request)
+	if err != nil || retry.ID != first.ID || !retry.Replayed {
+		t.Fatalf("refund replay: %+v %v", retry, err)
+	}
+	ledger, err := f.repo.GetPaymentLedger(ctx, id, models.Page{})
+	if err != nil || ledger.EntryCount != 2 || ledger.RefundedMinor != 40000 {
+		t.Fatalf("duplicate refund: %+v %v", ledger, err)
+	}
+}
