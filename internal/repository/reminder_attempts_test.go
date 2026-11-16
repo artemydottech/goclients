@@ -73,3 +73,19 @@ func TestReminderAttemptsCancelAndCascade(t *testing.T) {
 		t.Fatalf("cascade: %+v %v", items, err)
 	}
 }
+
+func TestLastReminderAttemptUsesInsertionOrderAcrossTimestampPrecision(t *testing.T) {
+	f := newReminderFixture(t)
+	ctx := context.Background()
+	now := time.Now().UTC().Truncate(time.Second)
+	id := f.book(t, now.Add(time.Hour), models.AppointmentPending)
+	for _, at := range []time.Time{now, now.Add(time.Millisecond)} {
+		if err := f.repo.RecordReminderAttempt(ctx, models.ReminderAttempt{AppointmentID: id, StartsAt: now.Add(time.Hour), AttemptedAt: at}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	s, err := f.repo.GetReminderState(ctx, id)
+	if err != nil || s.LastAttemptAt == nil || !s.LastAttemptAt.Equal(now.Add(time.Millisecond)) {
+		t.Fatalf("latest attempt: %+v %v", s, err)
+	}
+}

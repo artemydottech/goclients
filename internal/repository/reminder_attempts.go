@@ -17,7 +17,7 @@ func (r *AppointmentRepository) GetReminderState(ctx context.Context, id int) (m
 	var s models.ReminderState
 	var start, status string
 	var reminded, last sql.NullString
-	err := r.db.QueryRowContext(ctx, `SELECT id,starts_at,status,NULLIF(reminded_at,''),(SELECT MAX(attempted_at) FROM reminder_attempts WHERE appointment_id=a.id),(SELECT COUNT(*) FROM reminder_attempts WHERE appointment_id=a.id AND delivered=1),(SELECT COUNT(*) FROM reminder_attempts WHERE appointment_id=a.id AND delivered=0) FROM appointments a WHERE id=?`, id).Scan(&s.AppointmentID, &start, &status, &reminded, &last, &s.Delivered, &s.Failed)
+	err := r.db.QueryRowContext(ctx, `SELECT id,starts_at,status,NULLIF(reminded_at,''),(SELECT attempted_at FROM reminder_attempts WHERE appointment_id=a.id ORDER BY id DESC LIMIT 1),(SELECT COUNT(*) FROM reminder_attempts WHERE appointment_id=a.id AND delivered=1),(SELECT COUNT(*) FROM reminder_attempts WHERE appointment_id=a.id AND delivered=0) FROM appointments a WHERE id=?`, id).Scan(&s.AppointmentID, &start, &status, &reminded, &last, &s.Delivered, &s.Failed)
 	if err != nil {
 		return s, mapNoRows(err)
 	}
