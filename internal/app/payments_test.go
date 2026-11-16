@@ -3,6 +3,7 @@ package app
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 	"testing"
 
 	"github.com/artemydottech/goclients/internal/models"
@@ -60,5 +61,37 @@ func TestClientMergeKeepsPaymentAndRefundReceiptsAccessible(t *testing.T) {
 	var ledger models.PaymentLedger
 	if err := json.Unmarshal(raw, &ledger); err != nil || ledger.PaidMinor != 30000 || ledger.RefundedMinor != 10000 || ledger.EntryCount != 2 {
 		t.Fatalf("lost ledger: %s %v", raw, err)
+	}
+}
+
+func TestPaymentHTTPKeysReplayConflictAndRejectExplicitEmptyValues(t *testing.T) {
+	s := newSalon(t)
+	id := s.mustBook(s.at(10, 0))
+	send := func(key, body string) int {
+		t.Helper()
+		req, err := http.NewRequest(http.MethodPost, s.api.base+"/appointments/"+itoa(id)+"/payments", strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		req.Header.Set("Idempotency-Key", key)
+		response, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer response.Body.Close()
+		return response.StatusCode
+	}
+	body := `{"amount_minor":1000,"method":"cash"}`
+	if code := send("stable", body); code != 201 {
+		t.Fatal(code)
+	}
+	if code := send("stable", body); code != 201 {
+		t.Fatal(code)
+	}
+	if code := send("stable", `{"amount_minor":1001,"method":"cash"}`); code != 409 {
+		t.Fatal(code)
+	}
+	if code := send("", body); code != 400 {
+		t.Fatal(code)
 	}
 }

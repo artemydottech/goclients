@@ -67,6 +67,10 @@ func (h *PaymentHandler) Pay(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.Key = r.Header.Get("Idempotency-Key")
+	if _, present := r.Header["Idempotency-Key"]; present && p.Key == "" {
+		writeError(w, http.StatusBadRequest, "Idempotency-Key cannot be empty")
+		return
+	}
 	result, err := h.service.Pay(r.Context(), id, p)
 	if !paymentError(w, r, err) {
 		writeStatusJSON(w, 201, result)
@@ -83,6 +87,10 @@ func (h *PaymentHandler) Refund(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.Key = r.Header.Get("Idempotency-Key")
+	if _, present := r.Header["Idempotency-Key"]; present && p.Key == "" {
+		writeError(w, http.StatusBadRequest, "Idempotency-Key cannot be empty")
+		return
+	}
 	result, err := h.service.Refund(r.Context(), int64(id), p)
 	if !paymentError(w, r, err) {
 		writeStatusJSON(w, 201, result)
