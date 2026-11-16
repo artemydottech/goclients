@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/artemydottech/goclients/internal/reminder"
 )
 
 type Config struct {
@@ -18,7 +20,10 @@ type Config struct {
 	ReminderInterval time.Duration
 	ReminderLead     time.Duration
 
-	DebugEndpoints bool
+	DebugEndpoints         bool
+	ReminderWebhookURL     string
+	ReminderWebhookSecret  string
+	ReminderWebhookTimeout time.Duration
 }
 
 func Load() (Config, error) {
@@ -67,6 +72,20 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("REMINDER_LEAD must be positive")
 	}
 
+	cfg.ReminderWebhookURL = os.Getenv("REMINDER_WEBHOOK_URL")
+	cfg.ReminderWebhookSecret = os.Getenv("REMINDER_WEBHOOK_SECRET")
+	cfg.ReminderWebhookTimeout, err = durationEnv("REMINDER_WEBHOOK_TIMEOUT", 5*time.Second)
+	if err != nil {
+		return Config{}, err
+	}
+	if cfg.ReminderWebhookTimeout <= 0 || cfg.ReminderWebhookTimeout > 30*time.Second {
+		return Config{}, fmt.Errorf("REMINDER_WEBHOOK_TIMEOUT must be positive and at most 30s")
+	}
+	if cfg.ReminderWebhookURL != "" {
+		if err := reminder.ValidateWebhookURL(cfg.ReminderWebhookURL); err != nil {
+			return Config{}, err
+		}
+	}
 	return cfg, nil
 }
 
