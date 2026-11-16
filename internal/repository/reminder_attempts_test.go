@@ -27,3 +27,26 @@ func TestReminderAttemptStateAndHistory(t *testing.T) {
 		t.Fatalf("attempts: %+v %v", attempts, err)
 	}
 }
+
+func TestReminderRequeueClearsMarkerAndRejectsTerminalBookings(t *testing.T) {
+	f := newReminderFixture(t)
+	ctx := context.Background()
+	now := time.Now().UTC().Truncate(time.Second)
+	id := f.book(t, now.Add(time.Hour), models.AppointmentPending)
+	if err := f.repo.MarkReminded(ctx, id, now); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.repo.QueueReminder(ctx, id, now); err != nil {
+		t.Fatal(err)
+	}
+	s, err := f.repo.GetReminderState(ctx, id)
+	if err != nil || s.RemindedAt != nil {
+		t.Fatalf("marker: %+v %v", s, err)
+	}
+	if err := f.repo.UpdateStatus(ctx, id, models.AppointmentCancelled); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.repo.QueueReminder(ctx, id, now); err == nil {
+		t.Fatal("cancelled reminder queued")
+	}
+}
