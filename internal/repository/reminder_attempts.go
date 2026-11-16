@@ -69,3 +69,21 @@ func (r *AppointmentRepository) GetReminderAttempts(ctx context.Context, id int,
 	}
 	return result, rows.Err()
 }
+
+func (r *AppointmentRepository) QueueReminder(ctx context.Context, id int, now time.Time) error {
+	result, err := r.db.ExecContext(ctx, "UPDATE appointments SET reminded_at='' WHERE id=? AND starts_at>? AND status IN ('pending','confirmed')", id, now.UTC().Format(timeLayout))
+	if err != nil {
+		return err
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		if _, err := r.GetAppointmentById(ctx, id); err != nil {
+			return err
+		}
+		return models.Invalid("only future active appointments can be queued for reminders")
+	}
+	return nil
+}
