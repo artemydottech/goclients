@@ -5,6 +5,7 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"io"
 	"net/http"
 	"net/http/httptest"
@@ -46,6 +47,37 @@ func TestWebhookSignsExactPayloadAndSetsStableDeliveryID(t *testing.T) {
 	for range 2 {
 		if err := n.Notify(context.Background(), reminderFor(7)); err != nil {
 			t.Fatal(err)
+		}
+	}
+}
+
+func TestWebhookRejectsRedirectsErrorsAndCancelledRequests(t *testing.T) {
+	for _, code := range []int{302, 400, 503} {
+		server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Location", "/other")
+			w.WriteHeader(code)
+		}))
+		n, err := NewWebhookNotifier(server.URL, "", time.Second)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := n.Notify(context.Background(), reminderFor(1)); err == nil {
+			t.Fatalf("accepted %d", code)
+		}
+		server.Close()
+	}
+	n, err := NewWebhookNotifier("https://example.invalid", "", time.Second)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := n.Notify(ctx, reminderFor(1)); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	for _, raw := range []string{"ftp://host", "/relative", "https://user:pass@host", "https://host/#fragment"} {
+		if _, err := NewWebhookNotifier(raw, "", time.Second); err == nil {
+			t.Fatal(raw)
 		}
 	}
 }
