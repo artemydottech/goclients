@@ -17,7 +17,6 @@ import (
 	"github.com/artemydottech/goclients/internal/middleware"
 	"github.com/artemydottech/goclients/internal/reminder"
 	"github.com/artemydottech/goclients/internal/repository"
-
 	"github.com/joho/godotenv"
 	_ "github.com/mattn/go-sqlite3"
 )
@@ -63,7 +62,17 @@ func main() {
 
 	var background sync.WaitGroup
 	if cfg.ReminderInterval > 0 {
-		worker := reminder.NewWorker(repository.NewAppointmentRepository(db), reminder.LogNotifier{}, cfg.ReminderLead)
+		repo := repository.NewAppointmentRepository(db)
+		var notifier reminder.Notifier = reminder.LogNotifier{}
+		if cfg.ReminderWebhookURL != "" {
+			webhook, err := reminder.NewWebhookNotifier(cfg.ReminderWebhookURL, cfg.ReminderWebhookSecret, cfg.ReminderWebhookTimeout)
+			if err != nil {
+				slog.Error("invalid reminder webhook", "err", err)
+				os.Exit(1)
+			}
+			notifier = webhook
+		}
+		worker := reminder.NewWorker(repo, reminder.NewTrackingNotifier(notifier, repo), cfg.ReminderLead)
 
 		background.Add(1)
 		go func() {
