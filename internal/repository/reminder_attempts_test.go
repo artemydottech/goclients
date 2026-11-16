@@ -2,6 +2,7 @@ package repository
 
 import (
 	"context"
+	"errors"
 	"testing"
 	"time"
 
@@ -48,5 +49,27 @@ func TestReminderRequeueClearsMarkerAndRejectsTerminalBookings(t *testing.T) {
 	}
 	if err := f.repo.QueueReminder(ctx, id, now); err == nil {
 		t.Fatal("cancelled reminder queued")
+	}
+}
+
+func TestReminderAttemptsCancelAndCascade(t *testing.T) {
+	f := newReminderFixture(t)
+	ctx := context.Background()
+	now := time.Now().UTC()
+	id := f.book(t, now.Add(time.Hour), models.AppointmentPending)
+	if err := f.repo.RecordReminderAttempt(ctx, models.ReminderAttempt{AppointmentID: id, StartsAt: now, AttemptedAt: now}); err != nil {
+		t.Fatal(err)
+	}
+	cancelled, cancel := context.WithCancel(ctx)
+	cancel()
+	if _, err := f.repo.GetReminderAttempts(cancelled, id, models.Page{}); !errors.Is(err, context.Canceled) {
+		t.Fatal(err)
+	}
+	if err := f.repo.DeleteAppointmentById(ctx, id); err != nil {
+		t.Fatal(err)
+	}
+	items, err := f.repo.GetReminderAttempts(ctx, id, models.Page{})
+	if err != nil || len(items) != 0 {
+		t.Fatalf("cascade: %+v %v", items, err)
 	}
 }
