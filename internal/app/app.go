@@ -49,6 +49,7 @@ func New(db *sql.DB, opts Options) http.Handler {
 	schedulesServ := service.NewScheduleService(schedulesRepo, employeesRepo)
 
 	appointmentsRepo := repository.NewAppointmentRepository(db)
+	reminderState := handlers.NewReminderStateHandler(service.NewReminderStateService(appointmentsRepo))
 	payments := handlers.NewPaymentHandler(service.NewPaymentService(appointmentsRepo))
 	appointmentsServ := service.NewAppointmentService(
 		appointmentsRepo, clientsRepo, employeesRepo, servicesRepo, assignmentsRepo, schedulesServ, companiesRepo, timeOffRepo, policyService,
@@ -125,6 +126,9 @@ func New(db *sql.DB, opts Options) http.Handler {
 	mux.HandleFunc("GET /appointments/search", appointmentSearch.Search)
 	mux.HandleFunc("GET /appointments/export", appointmentSearch.Export)
 	mux.HandleFunc("GET /appointments/{id}", appointmentsHandlers.GetAppointmentById)
+	mux.HandleFunc("GET /appointments/{id}/reminder", reminderState.State)
+	mux.HandleFunc("GET /appointments/{id}/reminder/attempts", reminderState.Attempts)
+	mux.HandleFunc("POST /appointments/{id}/reminder/retry", reminderState.Retry)
 	mux.HandleFunc("GET /appointments/{id}/payments", payments.Ledger)
 	mux.HandleFunc("POST /appointments/{id}/payments", payments.Pay)
 	mux.HandleFunc("POST /payments/{id}/refund", payments.Refund)
