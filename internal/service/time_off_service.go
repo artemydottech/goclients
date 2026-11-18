@@ -49,7 +49,7 @@ func (s *TimeOffService) CreateTimeOff(ctx context.Context, employeeID int, t mo
 		return 0, models.Invalid("reason is too long, keep it under 200 characters")
 	}
 
-	booked, err := s.calendar.GetAppointmentsByEmployee(ctx, employeeID, t.StartsAt, t.EndsAt)
+	booked, err := s.calendar.GetAppointmentsByEmployee(ctx, employeeID, t.StartsAt, t.EndsAt, models.Page{})
 	if err != nil {
 		return 0, err
 	}

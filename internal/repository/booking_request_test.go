@@ -26,7 +26,7 @@ func TestBookingRequestReplayAndConflict(t *testing.T) {
 	if _, err := f.repo.ReserveBooking(ctx, "request", "different", a); !errors.Is(err, models.ErrConflict) {
 		t.Fatalf("conflict: %v", err)
 	}
-	all, err := f.repo.GetAllAppointments(ctx)
+	all, err := f.repo.GetAllAppointments(ctx, models.Page{})
 	if err != nil || len(all) != 1 {
 		t.Fatalf("duplicates: %+v %v", all, err)
 	}

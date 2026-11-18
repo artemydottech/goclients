@@ -291,12 +291,15 @@ GET /slots?employee_id=2&service_id=3&date=2026-10-01&step=15
 
 ## Постраничная выдача
 
-Списки `/companies`, `/employees`, `/services` и `/clients` принимают `limit` и
+Списки `/companies`, `/employees`, `/services`, `/clients` и `/appointments` принимают `limit` и
 `offset`:
 
 ```
 GET /services?company_id=1&limit=20&offset=40
 ```
+
+Список записей сортируется по `starts_at, id`; пагинация применяется после фильтра
+клиента или сотрудника и временного окна.
 
 Без параметров возвращаются все записи, как раньше. `limit` не больше `200`,
 `offset` не меньше `0`, иначе `400`. Порядок стабильный: по возрастанию `id`.

@@ -13,9 +13,9 @@ import (
 
 type AppointmentServ interface {
 	Book(ctx context.Context, a models.Appointment) (int64, error)
-	GetAllAppointments(ctx context.Context) ([]models.Appointment, error)
-	GetAppointmentsByEmployee(ctx context.Context, employeeID int, from, to time.Time) ([]models.Appointment, error)
-	GetAppointmentsByClient(ctx context.Context, clientID int) ([]models.Appointment, error)
+	GetAllAppointments(ctx context.Context, page models.Page) ([]models.Appointment, error)
+	GetAppointmentsByEmployee(ctx context.Context, employeeID int, from, to time.Time, page models.Page) ([]models.Appointment, error)
+	GetAppointmentsByClient(ctx context.Context, clientID int, page models.Page) ([]models.Appointment, error)
 	GetAppointmentById(ctx context.Context, id int) (models.Appointment, error)
 	SetStatus(ctx context.Context, id int, status models.AppointmentStatus) error
 	Reschedule(ctx context.Context, id int, startsAt time.Time, employeeID int) (models.Appointment, error)
@@ -54,6 +54,10 @@ func (h *AppointmentHandler) CreateAppointment(w http.ResponseWriter, r *http.Re
 }
 
 func (h *AppointmentHandler) GetAllAppointments(w http.ResponseWriter, r *http.Request) {
+	page, ok := parsePage(w, r)
+	if !ok {
+		return
+	}
 	query := r.URL.Query()
 
 	if raw := query.Get("client_id"); raw != "" {
@@ -63,7 +67,7 @@ func (h *AppointmentHandler) GetAllAppointments(w http.ResponseWriter, r *http.R
 			return
 		}
 
-		appointments, err := h.service.GetAppointmentsByClient(r.Context(), clientID)
+		appointments, err := h.service.GetAppointmentsByClient(r.Context(), clientID, page)
 		if err != nil {
 			slog.ErrorContext(r.Context(), "GetAppointmentsByClient failed", "err", err)
 			writeError(w, http.StatusInternalServerError, "failed to load appointments")
@@ -87,7 +91,7 @@ func (h *AppointmentHandler) GetAllAppointments(w http.ResponseWriter, r *http.R
 			return
 		}
 
-		appointments, err := h.service.GetAppointmentsByEmployee(r.Context(), employeeID, from, to)
+		appointments, err := h.service.GetAppointmentsByEmployee(r.Context(), employeeID, from, to, page)
 		if err != nil {
 			slog.ErrorContext(r.Context(), "GetAppointmentsByEmployee failed", "err", err)
 			writeError(w, http.StatusInternalServerError, "failed to load appointments")
@@ -98,7 +102,7 @@ func (h *AppointmentHandler) GetAllAppointments(w http.ResponseWriter, r *http.R
 		return
 	}
 
-	appointments, err := h.service.GetAllAppointments(r.Context())
+	appointments, err := h.service.GetAllAppointments(r.Context(), page)
 	if err != nil {
 		slog.ErrorContext(r.Context(), "GetAllAppointments failed", "err", err)
 		writeError(w, http.StatusInternalServerError, "failed to load appointments")

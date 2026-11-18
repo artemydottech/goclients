@@ -43,16 +43,16 @@ func (f *fakeAppointmentServ) Book(ctx context.Context, a models.Appointment) (i
 	return f.bookID, f.bookErr
 }
 
-func (f *fakeAppointmentServ) GetAllAppointments(context.Context) ([]models.Appointment, error) {
+func (f *fakeAppointmentServ) GetAllAppointments(context.Context, models.Page) ([]models.Appointment, error) {
 	return f.all, f.allErr
 }
 
-func (f *fakeAppointmentServ) GetAppointmentsByEmployee(_ context.Context, employeeID int, from, to time.Time) ([]models.Appointment, error) {
+func (f *fakeAppointmentServ) GetAppointmentsByEmployee(_ context.Context, employeeID int, from, to time.Time, _ models.Page) ([]models.Appointment, error) {
 	f.byEmployeeID, f.from, f.to = employeeID, from, to
 	return f.all, f.allErr
 }
 
-func (f *fakeAppointmentServ) GetAppointmentsByClient(_ context.Context, clientID int) ([]models.Appointment, error) {
+func (f *fakeAppointmentServ) GetAppointmentsByClient(_ context.Context, clientID int, _ models.Page) ([]models.Appointment, error) {
 	f.byClientID = clientID
 	return f.all, f.allErr
 }

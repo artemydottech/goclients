@@ -182,13 +182,13 @@ func TestAppointmentRepositoryHonorsCancelledContext(t *testing.T) {
 	_, err = repo.HasOverlap(ctx, 1, from, to)
 	assertCancelled(t, err)
 
-	_, err = repo.GetAllAppointments(ctx)
+	_, err = repo.GetAllAppointments(ctx, models.Page{})
 	assertCancelled(t, err)
 
-	_, err = repo.GetAppointmentsByEmployee(ctx, 1, from, to)
+	_, err = repo.GetAppointmentsByEmployee(ctx, 1, from, to, models.Page{})
 	assertCancelled(t, err)
 
-	_, err = repo.GetAppointmentsByClient(ctx, 1)
+	_, err = repo.GetAppointmentsByClient(ctx, 1, models.Page{})
 	assertCancelled(t, err)
 
 	_, err = repo.GetAppointmentById(ctx, 1)

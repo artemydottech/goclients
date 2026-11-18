@@ -11,9 +11,9 @@ import (
 
 type AppointmentRepo interface {
 	Create(ctx context.Context, a models.Appointment) (int64, error)
-	GetAllAppointments(ctx context.Context) ([]models.Appointment, error)
-	GetAppointmentsByEmployee(ctx context.Context, employeeID int, from, to time.Time) ([]models.Appointment, error)
-	GetAppointmentsByClient(ctx context.Context, clientID int) ([]models.Appointment, error)
+	GetAllAppointments(ctx context.Context, page models.Page) ([]models.Appointment, error)
+	GetAppointmentsByEmployee(ctx context.Context, employeeID int, from, to time.Time, page models.Page) ([]models.Appointment, error)
+	GetAppointmentsByClient(ctx context.Context, clientID int, page models.Page) ([]models.Appointment, error)
 	GetAppointmentById(ctx context.Context, id int) (models.Appointment, error)
 	CreateIfFree(ctx context.Context, a models.Appointment) (int64, bool, error)
 	MoveIfFree(ctx context.Context, id int, a models.Appointment) (bool, error)
@@ -250,16 +250,25 @@ func absenceReason(t models.TimeOff) string {
 	return t.Reason
 }
 
-func (s *AppointmentService) GetAllAppointments(ctx context.Context) ([]models.Appointment, error) {
-	return s.repo.GetAllAppointments(ctx)
+func (s *AppointmentService) GetAllAppointments(ctx context.Context, page models.Page) ([]models.Appointment, error) {
+	if err := page.Validate(); err != nil {
+		return nil, err
+	}
+	return s.repo.GetAllAppointments(ctx, page)
 }
 
-func (s *AppointmentService) GetAppointmentsByEmployee(ctx context.Context, employeeID int, from, to time.Time) ([]models.Appointment, error) {
-	return s.repo.GetAppointmentsByEmployee(ctx, employeeID, from, to)
+func (s *AppointmentService) GetAppointmentsByEmployee(ctx context.Context, employeeID int, from, to time.Time, page models.Page) ([]models.Appointment, error) {
+	if err := page.Validate(); err != nil {
+		return nil, err
+	}
+	return s.repo.GetAppointmentsByEmployee(ctx, employeeID, from, to, page)
 }
 
-func (s *AppointmentService) GetAppointmentsByClient(ctx context.Context, clientID int) ([]models.Appointment, error) {
-	return s.repo.GetAppointmentsByClient(ctx, clientID)
+func (s *AppointmentService) GetAppointmentsByClient(ctx context.Context, clientID int, page models.Page) ([]models.Appointment, error) {
+	if err := page.Validate(); err != nil {
+		return nil, err
+	}
+	return s.repo.GetAppointmentsByClient(ctx, clientID, page)
 }
 
 func (s *AppointmentService) GetAppointmentById(ctx context.Context, id int) (models.Appointment, error) {

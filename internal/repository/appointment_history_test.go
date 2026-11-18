@@ -81,7 +81,7 @@ func TestHistoryFailureRollsBackAppointmentChanges(t *testing.T) {
 	if _, err := f.repo.ReserveBooking(ctx, "failed-event", "hash", fresh); err == nil {
 		t.Fatal("expected booking rollback")
 	}
-	all, err := f.repo.GetAllAppointments(ctx)
+	all, err := f.repo.GetAllAppointments(ctx, models.Page{})
 	if err != nil || len(all) != 1 {
 		t.Fatalf("partial booking: %+v %v", all, err)
 	}

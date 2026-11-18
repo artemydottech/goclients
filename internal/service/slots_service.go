@@ -15,7 +15,7 @@ type Schedule interface {
 }
 
 type Calendar interface {
-	GetAppointmentsByEmployee(ctx context.Context, employeeID int, from, to time.Time) ([]models.Appointment, error)
+	GetAppointmentsByEmployee(ctx context.Context, employeeID int, from, to time.Time, page models.Page) ([]models.Appointment, error)
 }
 
 type SlotsService struct {
@@ -112,7 +112,7 @@ func (s *SlotsService) FreeSlots(ctx context.Context, employeeID, serviceID int,
 		return []time.Time{}, nil
 	}
 
-	booked, err := s.calendar.GetAppointmentsByEmployee(ctx, employeeID, day, day.AddDate(0, 0, 1))
+	booked, err := s.calendar.GetAppointmentsByEmployee(ctx, employeeID, day, day.AddDate(0, 0, 1), models.Page{})
 	if err != nil {
 		return nil, err
 	}
