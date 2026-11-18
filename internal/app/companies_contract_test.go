@@ -61,3 +61,13 @@ func TestContractPreserveCompaniesAfterOversizedGeolocationUpdate(t *testing.T) 
 	t.Parallel()
 	assertCatalogRejected(t, "companies", "PUT", map[string]any{"geolocation": contractText("я", 501)})
 }
+
+func TestContractPreserveCompaniesAfterOversizedScheduleCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "companies", "POST", map[string]any{"schedule": contractText("я", 1001)})
+}
+
+func TestContractPreserveCompaniesAfterOversizedScheduleUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "companies", "PUT", map[string]any{"schedule": contractText("я", 1001)})
+}
