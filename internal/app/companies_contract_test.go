@@ -101,3 +101,13 @@ func TestContractPreserveCompaniesAfterDataLogoUpdate(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "companies", "PUT", map[string]any{"logo": "data:image/png;base64,abc"})
 }
+
+func TestContractPreserveCompaniesAfterProtocolRelativeLogoCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "companies", "POST", map[string]any{"logo": "//example.com/a.png"})
+}
+
+func TestContractPreserveCompaniesAfterProtocolRelativeLogoUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "companies", "PUT", map[string]any{"logo": "//example.com/a.png"})
+}
