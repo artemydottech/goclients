@@ -81,3 +81,13 @@ func TestContractPreserveCompaniesAfterRelativeWebsiteUpdate(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "companies", "PUT", map[string]any{"site": "/relative"})
 }
+
+func TestContractPreserveCompaniesAfterFtpWebsiteCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "companies", "POST", map[string]any{"site": "ftp://example.com"})
+}
+
+func TestContractPreserveCompaniesAfterFtpWebsiteUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "companies", "PUT", map[string]any{"site": "ftp://example.com"})
+}
