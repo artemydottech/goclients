@@ -111,3 +111,13 @@ func TestContractPreserveCompaniesAfterProtocolRelativeLogoUpdate(t *testing.T) 
 	t.Parallel()
 	assertCatalogRejected(t, "companies", "PUT", map[string]any{"logo": "//example.com/a.png"})
 }
+
+func TestContractPreserveCompaniesAfterUnknownTimezoneCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "companies", "POST", map[string]any{"timezone": "Mars/Olympus"})
+}
+
+func TestContractPreserveCompaniesAfterUnknownTimezoneUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "companies", "PUT", map[string]any{"timezone": "Mars/Olympus"})
+}
