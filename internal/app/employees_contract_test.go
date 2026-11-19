@@ -36,3 +36,8 @@ func TestContractPreserveEmployeesAfterOversizedSurnameCreation(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "employees", "POST", map[string]any{"surname": contractText("я", 201)})
 }
+
+func TestContractPreserveEmployeesAfterOversizedSurnameUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "employees", "PUT", map[string]any{"surname": contractText("я", 201)})
+}
