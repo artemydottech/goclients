@@ -121,3 +121,8 @@ func TestContractPreserveCompaniesAfterUnknownTimezoneUpdate(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "companies", "PUT", map[string]any{"timezone": "Mars/Olympus"})
 }
+
+func TestContractPreserveCompaniesAfterUnknownSocialNetworkCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "companies", "POST", map[string]any{"socials": map[string]any{"unsupported": "contact"}})
+}
