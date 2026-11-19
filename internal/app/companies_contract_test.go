@@ -136,3 +136,8 @@ func TestContractPreserveCompaniesAfterOversizedSocialContactCreation(t *testing
 	t.Parallel()
 	assertCatalogRejected(t, "companies", "POST", map[string]any{"socials": map[string]any{"telegram": contractText("я", 501)}})
 }
+
+func TestContractPreserveCompaniesAfterOversizedSocialContactUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "companies", "PUT", map[string]any{"socials": map[string]any{"telegram": contractText("я", 501)}})
+}
