@@ -46,3 +46,8 @@ func TestContractPreserveEmployeesAfterOversizedPositionCreation(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "employees", "POST", map[string]any{"position": contractText("я", 501)})
 }
+
+func TestContractPreserveEmployeesAfterOversizedPositionUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "employees", "PUT", map[string]any{"position": contractText("я", 501)})
+}
