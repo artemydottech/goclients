@@ -131,3 +131,8 @@ func TestContractPreserveCompaniesAfterUnknownSocialNetworkUpdate(t *testing.T) 
 	t.Parallel()
 	assertCatalogRejected(t, "companies", "PUT", map[string]any{"socials": map[string]any{"unsupported": "contact"}})
 }
+
+func TestContractPreserveCompaniesAfterOversizedSocialContactCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "companies", "POST", map[string]any{"socials": map[string]any{"telegram": contractText("я", 501)}})
+}
