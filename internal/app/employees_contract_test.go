@@ -11,3 +11,8 @@ func TestContractPreserveEmployeesAfterBlankNameUpdate(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "employees", "PUT", map[string]any{"name": "\t\n"})
 }
+
+func TestContractPreserveEmployeesAfterUnicodeWhitespaceSurnameCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "employees", "POST", map[string]any{"surname": " "})
+}
