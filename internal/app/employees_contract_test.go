@@ -56,3 +56,8 @@ func TestContractPreserveEmployeesAfterOversizedAvatarCreation(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "employees", "POST", map[string]any{"avatar": contractText("a", 501)})
 }
+
+func TestContractPreserveEmployeesAfterOversizedAvatarUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "employees", "PUT", map[string]any{"avatar": contractText("a", 501)})
+}
