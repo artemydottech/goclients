@@ -71,3 +71,8 @@ func TestContractPreserveEmployeesAfterNumericNameUpdate(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "employees", "PUT", map[string]any{"name": 123})
 }
+
+func TestContractPreserveEmployeesAfterArraySurnameCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "employees", "POST", map[string]any{"surname": []any{}})
+}
