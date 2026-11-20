@@ -6,3 +6,8 @@ func TestContractPreserveServicesAfterBlankNameCreation(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "services", "POST", map[string]any{"name": " "})
 }
+
+func TestContractPreserveServicesAfterBlankNameUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "services", "PUT", map[string]any{"name": " "})
+}
