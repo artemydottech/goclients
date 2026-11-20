@@ -16,3 +16,8 @@ func TestContractPreserveServicesAfterOversizedEmojiNameCreation(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "services", "POST", map[string]any{"name": contractText("😀", 201)})
 }
+
+func TestContractPreserveServicesAfterOversizedEmojiNameUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "services", "PUT", map[string]any{"name": contractText("😀", 201)})
+}
