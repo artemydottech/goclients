@@ -41,3 +41,8 @@ func TestContractPreserveServicesAfterZeroDurationUpdate(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "services", "PUT", map[string]any{"duration": 0})
 }
+
+func TestContractPreserveServicesAfterNegativeDurationCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "services", "POST", map[string]any{"duration": -1})
+}
