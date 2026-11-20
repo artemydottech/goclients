@@ -26,3 +26,8 @@ func TestContractPreserveServicesAfterOversizedDescriptionCreation(t *testing.T)
 	t.Parallel()
 	assertCatalogRejected(t, "services", "POST", map[string]any{"description": contractText("я", 501)})
 }
+
+func TestContractPreserveServicesAfterOversizedDescriptionUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "services", "PUT", map[string]any{"description": contractText("я", 501)})
+}
