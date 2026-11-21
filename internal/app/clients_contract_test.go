@@ -1,0 +1,8 @@
+package app
+
+import "testing"
+
+func TestContractPreserveClientsAfterBlankNameCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "clients", "POST", map[string]any{"name": " "})
+}
