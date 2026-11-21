@@ -26,3 +26,8 @@ func TestContractPreserveClientsAfterShortPhoneCreation(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "clients", "POST", map[string]any{"phone": "123456789"})
 }
+
+func TestContractPreserveClientsAfterShortPhoneUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "clients", "PUT", map[string]any{"phone": "123456789"})
+}
