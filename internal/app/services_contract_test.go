@@ -91,3 +91,8 @@ func TestContractPreserveServicesAfterNegativePriceUpdate(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "services", "PUT", map[string]any{"price": -0.01})
 }
+
+func TestContractPreserveServicesAfterStringPriceCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "services", "POST", map[string]any{"price": "100"})
+}
