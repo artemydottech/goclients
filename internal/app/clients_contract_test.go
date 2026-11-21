@@ -56,3 +56,8 @@ func TestContractPreserveClientsAfterArabicIndicPhoneCreation(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "clients", "POST", map[string]any{"phone": "١٢٣٤٥٦٧٨٩٠"})
 }
+
+func TestContractPreserveClientsAfterArabicIndicPhoneUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "clients", "PUT", map[string]any{"phone": "١٢٣٤٥٦٧٨٩٠"})
+}
