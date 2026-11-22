@@ -101,3 +101,8 @@ func TestContractPreserveServicesAfterStringPriceUpdate(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "services", "PUT", map[string]any{"price": "100"})
 }
+
+func TestContractRoundTripServicesNameAtUnicodeLimit(t *testing.T) {
+	t.Parallel()
+	assertCatalogRoundTrip(t, "services", "name", contractText("😀", 200), contractText("😀", 200))
+}
