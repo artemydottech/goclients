@@ -171,3 +171,8 @@ func TestContractRoundTripCompaniesSiteAtHttpsExampleComPathQ1(t *testing.T) {
 	t.Parallel()
 	assertCatalogRoundTrip(t, "companies", "site", "https://example.com/path?q=1", "https://example.com/path?q=1")
 }
+
+func TestContractRoundTripCompaniesSocialsAtSocialContactLimit(t *testing.T) {
+	t.Parallel()
+	assertCatalogRoundTrip(t, "companies", "socials", map[string]any{"telegram": contractText("я", 500)}, map[string]any{"telegram": contractText("я", 500)})
+}
