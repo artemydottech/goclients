@@ -156,3 +156,8 @@ func TestContractRoundTripCompaniesGeolocationAtUnicodeLimit(t *testing.T) {
 	t.Parallel()
 	assertCatalogRoundTrip(t, "companies", "geolocation", contractText("я", 500), contractText("я", 500))
 }
+
+func TestContractRoundTripCompaniesScheduleAtUnicodeLimit(t *testing.T) {
+	t.Parallel()
+	assertCatalogRoundTrip(t, "companies", "schedule", contractText("я", 1000), contractText("я", 1000))
+}
