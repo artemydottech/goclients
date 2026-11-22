@@ -91,3 +91,8 @@ func TestContractPreserveClientsAfterMultipleEmailAddressesUpdate(t *testing.T) 
 	t.Parallel()
 	assertCatalogRejected(t, "clients", "PUT", map[string]any{"email": "a@example.com,b@example.com"})
 }
+
+func TestContractPreserveClientsAfterOversizedEmojiCommentCreation(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "clients", "POST", map[string]any{"comment": contractText("😀", 1001)})
+}
