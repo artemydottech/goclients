@@ -76,3 +76,8 @@ func TestContractPreserveClientsAfterIncompleteEmailCreation(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "clients", "POST", map[string]any{"email": "anna@"})
 }
+
+func TestContractPreserveClientsAfterIncompleteEmailUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "clients", "PUT", map[string]any{"email": "anna@"})
+}
