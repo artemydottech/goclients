@@ -166,3 +166,8 @@ func TestContractRoundTripCompaniesTimezoneAtAsiaYekaterinburg(t *testing.T) {
 	t.Parallel()
 	assertCatalogRoundTrip(t, "companies", "timezone", "Asia/Yekaterinburg", "Asia/Yekaterinburg")
 }
+
+func TestContractRoundTripCompaniesSiteAtHttpsExampleComPathQ1(t *testing.T) {
+	t.Parallel()
+	assertCatalogRoundTrip(t, "companies", "site", "https://example.com/path?q=1", "https://example.com/path?q=1")
+}
