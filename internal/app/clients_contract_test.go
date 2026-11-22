@@ -96,3 +96,8 @@ func TestContractPreserveClientsAfterOversizedEmojiCommentCreation(t *testing.T)
 	t.Parallel()
 	assertCatalogRejected(t, "clients", "POST", map[string]any{"comment": contractText("😀", 1001)})
 }
+
+func TestContractPreserveClientsAfterOversizedEmojiCommentUpdate(t *testing.T) {
+	t.Parallel()
+	assertCatalogRejected(t, "clients", "PUT", map[string]any{"comment": contractText("😀", 1001)})
+}
