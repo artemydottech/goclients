@@ -81,3 +81,8 @@ func TestContractPreserveEmployeesAfterArraySurnameUpdate(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "employees", "PUT", map[string]any{"surname": []any{}})
 }
+
+func TestContractRoundTripEmployeesNameAtUnicodeLimit(t *testing.T) {
+	t.Parallel()
+	assertCatalogRoundTrip(t, "employees", "name", contractText("😀", 200), contractText("😀", 200))
+}
