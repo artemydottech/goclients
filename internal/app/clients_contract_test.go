@@ -111,3 +111,8 @@ func TestContractRoundTripClientsPhoneAt1234567890(t *testing.T) {
 	t.Parallel()
 	assertCatalogRoundTrip(t, "clients", "phone", "1234567890", "1234567890")
 }
+
+func TestContractRoundTripClientsPhoneAt123456789012345(t *testing.T) {
+	t.Parallel()
+	assertCatalogRoundTrip(t, "clients", "phone", "123456789012345", "123456789012345")
+}
