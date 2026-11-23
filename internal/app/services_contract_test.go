@@ -121,3 +121,8 @@ func TestContractRoundTripServicesDurationAt1440(t *testing.T) {
 	t.Parallel()
 	assertCatalogRoundTrip(t, "services", "duration", 1440, 1440)
 }
+
+func TestContractRoundTripServicesPriceAt0(t *testing.T) {
+	t.Parallel()
+	assertCatalogRoundTrip(t, "services", "price", 0, 0)
+}
