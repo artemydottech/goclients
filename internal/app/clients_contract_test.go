@@ -101,3 +101,8 @@ func TestContractPreserveClientsAfterOversizedEmojiCommentUpdate(t *testing.T) {
 	t.Parallel()
 	assertCatalogRejected(t, "clients", "PUT", map[string]any{"comment": contractText("😀", 1001)})
 }
+
+func TestContractRoundTripClientsNameAtUnicodeLimit(t *testing.T) {
+	t.Parallel()
+	assertCatalogRoundTrip(t, "clients", "name", contractText("😀", 200), contractText("😀", 200))
+}
