@@ -6,3 +6,8 @@ func TestContractRejectExcessiveLimitForCompanies(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/companies?limit=201")
 }
+
+func TestContractRejectFractionalLimitForCompanies(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/companies?limit=1.5")
+}
