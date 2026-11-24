@@ -86,3 +86,8 @@ func TestContractRejectFractionalLimitForClients(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/clients?limit=1.5")
 }
+
+func TestContractRejectNegativeOffsetForClients(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/clients?offset=-1")
+}
