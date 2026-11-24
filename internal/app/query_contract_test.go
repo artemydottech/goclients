@@ -31,3 +31,8 @@ func TestContractRejectExcessiveLimitForEmployees(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/employees?limit=201")
 }
+
+func TestContractRejectFractionalLimitForEmployees(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/employees?limit=1.5")
+}
