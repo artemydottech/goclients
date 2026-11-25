@@ -141,3 +141,8 @@ func TestContractRejectNegativeOffsetForClientSearch(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/clients/search?company_id=1&offset=-1")
 }
+
+func TestContractRejectOverflowOffsetForClientSearch(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/clients/search?company_id=1&offset=999999999999999999999")
+}
