@@ -126,3 +126,8 @@ func TestContractRejectNegativeLimitForClientSearch(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/clients/search?company_id=1&limit=-1")
 }
+
+func TestContractRejectExcessiveLimitForClientSearch(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/clients/search?company_id=1&limit=201")
+}
