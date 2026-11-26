@@ -206,3 +206,8 @@ func TestContractRejectExcessiveLimitForAppointmentExport(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/appointments/export?company_id=1&limit=201")
 }
+
+func TestContractRejectFractionalLimitForAppointmentExport(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/appointments/export?company_id=1&limit=1.5")
+}
