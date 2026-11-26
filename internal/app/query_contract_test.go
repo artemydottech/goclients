@@ -221,3 +221,8 @@ func TestContractRejectOverflowOffsetForAppointmentExport(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/appointments/export?company_id=1&offset=999999999999999999999")
 }
+
+func TestContractRejectNegativeLimitForPaymentLedger(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/appointments/1/payments?limit=-1")
+}
