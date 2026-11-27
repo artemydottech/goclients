@@ -281,3 +281,8 @@ func TestContractRejectExcessiveLimitForMergeHistory(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/clients/1/merges?limit=201")
 }
+
+func TestContractRejectFractionalLimitForMergeHistory(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/clients/1/merges?limit=1.5")
+}
