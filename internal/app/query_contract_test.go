@@ -266,3 +266,8 @@ func TestContractRejectNegativeOffsetForReminderAttempts(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/appointments/1/reminder/attempts?offset=-1")
 }
+
+func TestContractRejectOverflowOffsetForReminderAttempts(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/appointments/1/reminder/attempts?offset=999999999999999999999")
+}
