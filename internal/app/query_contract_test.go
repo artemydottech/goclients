@@ -236,3 +236,8 @@ func TestContractRejectFractionalLimitForPaymentLedger(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/appointments/1/payments?limit=1.5")
 }
+
+func TestContractRejectNegativeOffsetForPaymentLedger(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/appointments/1/payments?offset=-1")
+}
