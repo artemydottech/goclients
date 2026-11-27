@@ -261,3 +261,8 @@ func TestContractRejectFractionalLimitForReminderAttempts(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/appointments/1/reminder/attempts?limit=1.5")
 }
+
+func TestContractRejectNegativeOffsetForReminderAttempts(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/appointments/1/reminder/attempts?offset=-1")
+}
