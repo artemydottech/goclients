@@ -291,3 +291,8 @@ func TestContractRejectNegativeOffsetForMergeHistory(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/clients/1/merges?offset=-1")
 }
+
+func TestContractRejectOverflowOffsetForMergeHistory(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/clients/1/merges?offset=999999999999999999999")
+}
