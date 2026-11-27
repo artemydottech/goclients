@@ -251,3 +251,8 @@ func TestContractRejectNegativeLimitForReminderAttempts(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/appointments/1/reminder/attempts?limit=-1")
 }
+
+func TestContractRejectExcessiveLimitForReminderAttempts(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/appointments/1/reminder/attempts?limit=201")
+}
