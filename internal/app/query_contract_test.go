@@ -246,3 +246,8 @@ func TestContractRejectOverflowOffsetForPaymentLedger(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/appointments/1/payments?offset=999999999999999999999")
 }
+
+func TestContractRejectNegativeLimitForReminderAttempts(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/appointments/1/reminder/attempts?limit=-1")
+}
