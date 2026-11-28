@@ -71,3 +71,8 @@ func TestContractKeepStateAfterArrayBodyInEmployeeUpdate(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "PUT", "/employees/{employee}", "[]")
 }
+
+func TestContractKeepStateAfterTruncatedJsonInEmployeeUpdate(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "PUT", "/employees/{employee}", "{\"name\":")
+}
