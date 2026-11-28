@@ -86,3 +86,8 @@ func TestContractKeepStateAfterNullBodyInServiceCreation(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "POST", "/services", "null")
 }
+
+func TestContractKeepStateAfterArrayBodyInServiceCreation(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "POST", "/services", "[]")
+}
