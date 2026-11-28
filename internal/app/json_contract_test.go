@@ -41,3 +41,8 @@ func TestContractKeepStateAfterMultipleJsonValuesInCompanyUpdate(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "PUT", "/companies/{company}", "{} {}")
 }
+
+func TestContractKeepStateAfterNullBodyInEmployeeCreation(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "POST", "/employees", "null")
+}
