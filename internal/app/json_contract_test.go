@@ -6,3 +6,8 @@ func TestContractKeepStateAfterNullBodyInCompanyCreation(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "POST", "/companies", "null")
 }
+
+func TestContractKeepStateAfterArrayBodyInCompanyCreation(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "POST", "/companies", "[]")
+}
