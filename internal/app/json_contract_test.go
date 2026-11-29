@@ -96,3 +96,8 @@ func TestContractKeepStateAfterTruncatedJsonInServiceCreation(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "POST", "/services", "{\"name\":")
 }
+
+func TestContractKeepStateAfterMultipleJsonValuesInServiceCreation(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "POST", "/services", "{} {}")
+}
