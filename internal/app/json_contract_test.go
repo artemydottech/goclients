@@ -221,3 +221,8 @@ func TestContractKeepStateAfterMultipleJsonValuesInAppointmentStatus(t *testing.
 	t.Parallel()
 	assertMalformedWrite(t, "PUT", "/appointments/{appointment}/status", "{} {}")
 }
+
+func TestContractKeepStateAfterNullBodyInReschedule(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "PUT", "/appointments/{appointment}/time", "null")
+}
