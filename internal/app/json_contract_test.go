@@ -181,3 +181,8 @@ func TestContractKeepStateAfterMultipleJsonValuesInBooking(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "POST", "/appointments", "{} {}")
 }
+
+func TestContractKeepStateAfterNullBodyInAppointmentComment(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "PUT", "/appointments/{appointment}/comment", "null")
+}
