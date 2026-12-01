@@ -236,3 +236,8 @@ func TestContractKeepStateAfterTruncatedJsonInReschedule(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "PUT", "/appointments/{appointment}/time", "{\"name\":")
 }
+
+func TestContractKeepStateAfterMultipleJsonValuesInReschedule(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "PUT", "/appointments/{appointment}/time", "{} {}")
+}
