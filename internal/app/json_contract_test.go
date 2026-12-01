@@ -186,3 +186,8 @@ func TestContractKeepStateAfterNullBodyInAppointmentComment(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "PUT", "/appointments/{appointment}/comment", "null")
 }
+
+func TestContractKeepStateAfterArrayBodyInAppointmentComment(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "PUT", "/appointments/{appointment}/comment", "[]")
+}
