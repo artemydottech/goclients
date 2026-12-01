@@ -211,3 +211,8 @@ func TestContractKeepStateAfterArrayBodyInAppointmentStatus(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "PUT", "/appointments/{appointment}/status", "[]")
 }
+
+func TestContractKeepStateAfterTruncatedJsonInAppointmentStatus(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "PUT", "/appointments/{appointment}/status", "{\"name\":")
+}
