@@ -306,3 +306,8 @@ func TestContractKeepStateAfterNullBodyInPolicyReplacement(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "PUT", "/companies/{company}/booking-policy", "null")
 }
+
+func TestContractKeepStateAfterArrayBodyInPolicyReplacement(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "PUT", "/companies/{company}/booking-policy", "[]")
+}
