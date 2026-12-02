@@ -311,3 +311,8 @@ func TestContractKeepStateAfterArrayBodyInPolicyReplacement(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "PUT", "/companies/{company}/booking-policy", "[]")
 }
+
+func TestContractKeepStateAfterTruncatedJsonInPolicyReplacement(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "PUT", "/companies/{company}/booking-policy", "{\"name\":")
+}
