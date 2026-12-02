@@ -291,3 +291,8 @@ func TestContractKeepStateAfterArrayBodyInTagReplacement(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "PUT", "/clients/{client}/tags", "[]")
 }
+
+func TestContractKeepStateAfterTruncatedJsonInTagReplacement(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "PUT", "/clients/{client}/tags", "{\"name\":")
+}
