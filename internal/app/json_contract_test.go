@@ -356,3 +356,8 @@ func TestContractKeepStateAfterTruncatedJsonInClientMerge(t *testing.T) {
 	t.Parallel()
 	assertMalformedWrite(t, "POST", "/clients/{client}/merge", "{\"name\":")
 }
+
+func TestContractKeepStateAfterMultipleJsonValuesInClientMerge(t *testing.T) {
+	t.Parallel()
+	assertMalformedWrite(t, "POST", "/clients/{client}/merge", "{} {}")
+}
