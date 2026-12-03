@@ -6,3 +6,8 @@ func TestContractKeepExistingTagsAfterNullTagList(t *testing.T) {
 	t.Parallel()
 	assertTagsRejected(t, nil)
 }
+
+func TestContractKeepExistingTagsAfterScalarTagList(t *testing.T) {
+	t.Parallel()
+	assertTagsRejected(t, "vip")
+}
