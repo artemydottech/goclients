@@ -26,3 +26,8 @@ func TestContractKeepExistingTagsAfterEmptyTag(t *testing.T) {
 	t.Parallel()
 	assertTagsRejected(t, []any{""})
 }
+
+func TestContractKeepExistingTagsAfterUnicodeBlankTag(t *testing.T) {
+	t.Parallel()
+	assertTagsRejected(t, []any{" "})
+}
