@@ -51,3 +51,8 @@ func TestContractKeepExistingTagsAfterDelInTag(t *testing.T) {
 	t.Parallel()
 	assertTagsRejected(t, []any{"viptag"})
 }
+
+func TestContractKeepExistingTagsAfterOversizedEmojiTag(t *testing.T) {
+	t.Parallel()
+	assertTagsRejected(t, []any{contractText("😀", 33)})
+}
