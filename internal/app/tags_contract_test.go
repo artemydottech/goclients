@@ -56,3 +56,8 @@ func TestContractKeepExistingTagsAfterOversizedEmojiTag(t *testing.T) {
 	t.Parallel()
 	assertTagsRejected(t, []any{contractText("😀", 33)})
 }
+
+func TestContractKeepExistingTagsAfterOversizedCyrillicTag(t *testing.T) {
+	t.Parallel()
+	assertTagsRejected(t, []any{contractText("я", 33)})
+}
