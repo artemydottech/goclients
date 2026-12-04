@@ -36,3 +36,8 @@ func TestContractKeepExistingTagsAfterNulInTag(t *testing.T) {
 	t.Parallel()
 	assertTagsRejected(t, []any{"vip\u0000tag"})
 }
+
+func TestContractKeepExistingTagsAfterNewlineInTag(t *testing.T) {
+	t.Parallel()
+	assertTagsRejected(t, []any{"vip\ntag"})
+}
