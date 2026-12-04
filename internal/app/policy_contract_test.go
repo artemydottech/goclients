@@ -6,3 +6,8 @@ func TestContractKeepBookingPolicyAfterNegativeMinLeadMinutes(t *testing.T) {
 	t.Parallel()
 	assertPolicyRejected(t, map[string]any{"min_lead_minutes": -1})
 }
+
+func TestContractKeepBookingPolicyAfterExcessiveMinLeadMinutes(t *testing.T) {
+	t.Parallel()
+	assertPolicyRejected(t, map[string]any{"min_lead_minutes": 43201})
+}
