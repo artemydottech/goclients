@@ -71,3 +71,8 @@ func TestContractKeepBookingPolicyAfterExcessiveRescheduleNoticeMinutes(t *testi
 	t.Parallel()
 	assertPolicyRejected(t, map[string]any{"reschedule_notice_minutes": 43201})
 }
+
+func TestContractKeepBookingPolicyAfterNullRescheduleNoticeMinutes(t *testing.T) {
+	t.Parallel()
+	assertPolicyRejected(t, map[string]any{"reschedule_notice_minutes": nil})
+}
