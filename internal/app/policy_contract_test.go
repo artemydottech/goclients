@@ -56,3 +56,8 @@ func TestContractKeepBookingPolicyAfterNullCancelNoticeMinutes(t *testing.T) {
 	t.Parallel()
 	assertPolicyRejected(t, map[string]any{"cancel_notice_minutes": nil})
 }
+
+func TestContractKeepBookingPolicyAfterFractionalCancelNoticeMinutes(t *testing.T) {
+	t.Parallel()
+	assertPolicyRejected(t, map[string]any{"cancel_notice_minutes": 1.5})
+}
