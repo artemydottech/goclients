@@ -31,3 +31,8 @@ func TestContractKeepBookingPolicyAfterExcessiveMaxAdvanceDays(t *testing.T) {
 	t.Parallel()
 	assertPolicyRejected(t, map[string]any{"max_advance_days": 731})
 }
+
+func TestContractKeepBookingPolicyAfterNullMaxAdvanceDays(t *testing.T) {
+	t.Parallel()
+	assertPolicyRejected(t, map[string]any{"max_advance_days": nil})
+}
