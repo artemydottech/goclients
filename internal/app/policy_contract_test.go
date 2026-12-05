@@ -16,3 +16,8 @@ func TestContractKeepBookingPolicyAfterNullMinLeadMinutes(t *testing.T) {
 	t.Parallel()
 	assertPolicyRejected(t, map[string]any{"min_lead_minutes": nil})
 }
+
+func TestContractKeepBookingPolicyAfterFractionalMinLeadMinutes(t *testing.T) {
+	t.Parallel()
+	assertPolicyRejected(t, map[string]any{"min_lead_minutes": 1.5})
+}
