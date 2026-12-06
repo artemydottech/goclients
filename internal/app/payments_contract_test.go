@@ -26,3 +26,8 @@ func TestContractKeepLedgerAfterOverpayment(t *testing.T) {
 	t.Parallel()
 	assertPaymentRejected(t, map[string]any{"amount_minor": 100001})
 }
+
+func TestContractKeepLedgerAfterMissingPaymentMethod(t *testing.T) {
+	t.Parallel()
+	assertPaymentRejected(t, map[string]any{"method": ""})
+}
