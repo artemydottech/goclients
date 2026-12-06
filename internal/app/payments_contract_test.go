@@ -1,0 +1,8 @@
+package app
+
+import "testing"
+
+func TestContractKeepLedgerAfterZeroPayment(t *testing.T) {
+	t.Parallel()
+	assertPaymentRejected(t, map[string]any{"amount_minor": 0})
+}
