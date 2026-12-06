@@ -21,3 +21,8 @@ func TestContractKeepLedgerAfterUnsafeMinorUnits(t *testing.T) {
 	t.Parallel()
 	assertPaymentRejected(t, map[string]any{"amount_minor": 9007199254740992})
 }
+
+func TestContractKeepLedgerAfterOverpayment(t *testing.T) {
+	t.Parallel()
+	assertPaymentRejected(t, map[string]any{"amount_minor": 100001})
+}
