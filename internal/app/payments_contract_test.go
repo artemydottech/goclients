@@ -31,3 +31,8 @@ func TestContractKeepLedgerAfterMissingPaymentMethod(t *testing.T) {
 	t.Parallel()
 	assertPaymentRejected(t, map[string]any{"method": ""})
 }
+
+func TestContractKeepLedgerAfterCaseVariantPaymentMethod(t *testing.T) {
+	t.Parallel()
+	assertPaymentRejected(t, map[string]any{"method": "Cash"})
+}
