@@ -36,3 +36,8 @@ func TestContractKeepLedgerAfterCaseVariantPaymentMethod(t *testing.T) {
 	t.Parallel()
 	assertPaymentRejected(t, map[string]any{"method": "Cash"})
 }
+
+func TestContractKeepLedgerAfterUnsupportedPaymentMethod(t *testing.T) {
+	t.Parallel()
+	assertPaymentRejected(t, map[string]any{"method": "crypto"})
+}
