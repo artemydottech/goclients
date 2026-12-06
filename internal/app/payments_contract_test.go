@@ -41,3 +41,8 @@ func TestContractKeepLedgerAfterUnsupportedPaymentMethod(t *testing.T) {
 	t.Parallel()
 	assertPaymentRejected(t, map[string]any{"method": "crypto"})
 }
+
+func TestContractKeepLedgerAfterOversizedPaymentNote(t *testing.T) {
+	t.Parallel()
+	assertPaymentRejected(t, map[string]any{"comment": contractText("😀", 501)})
+}
