@@ -36,3 +36,8 @@ func TestContractRejectZeroCompanyIdInAppointmentSearch(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/appointments/search?company_id=0")
 }
+
+func TestContractRejectNegativeCompanyIdInAppointmentSearch(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/appointments/search?company_id=-1")
+}
