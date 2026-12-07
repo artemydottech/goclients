@@ -6,3 +6,8 @@ func TestContractRejectShortPhoneFilterForClientSearch(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/clients/search?company_id=1&phone=123456789")
 }
+
+func TestContractRejectLongPhoneFilterForClientSearch(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/clients/search?company_id=1&phone=1234567890123456")
+}
