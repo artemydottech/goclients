@@ -31,3 +31,8 @@ func TestContractRejectControlTagFilterForClientExport(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/clients/export?company_id=1&tag=%00")
 }
+
+func TestContractRejectZeroCompanyIdInAppointmentSearch(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/appointments/search?company_id=0")
+}
