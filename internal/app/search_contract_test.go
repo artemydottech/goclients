@@ -26,3 +26,8 @@ func TestContractRejectLongPhoneFilterForClientExport(t *testing.T) {
 	t.Parallel()
 	assertQueryRejected(t, "/clients/export?company_id=1&phone=1234567890123456")
 }
+
+func TestContractRejectControlTagFilterForClientExport(t *testing.T) {
+	t.Parallel()
+	assertQueryRejected(t, "/clients/export?company_id=1&tag=%00")
+}
