@@ -1,0 +1,31 @@
+package app
+
+import (
+	"strings"
+	"testing"
+)
+
+func TestRejectedGuestBookings(t *testing.T) {
+	cases := []struct {
+		name, field string
+		value       any
+	}{
+		{"overlong Unicode name", "name", strings.Repeat("😀", 201)},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+			s := newSalon(t)
+			before := s.api.expect("GET", "/clients", nil, 200)
+			body := publicInput(s)
+			body["phone"] = "79990000001"
+			body[tc.field] = tc.value
+			contractError(t, s.api.expect("POST", "/bookings", body, 400))
+			contractUnchanged(t, before, s.api.expect("GET", "/clients", nil, 200))
+			contractUnchanged(t, []byte("[]"), s.api.expect("GET", "/appointments", nil, 200))
+			if !hasSlot(s.slots(), s.at(10, 0)) {
+				t.Fatal("invalid booking consumed a slot")
+			}
+		})
+	}
+}
