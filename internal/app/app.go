@@ -56,7 +56,8 @@ func New(db *sql.DB, opts Options) http.Handler {
 	)
 	appointmentsHandlers := handlers.NewAppointmentHandler(appointmentsServ)
 	appointmentHistory := handlers.NewAppointmentHistoryHandler(service.NewAppointmentHistoryService(appointmentsRepo, appointmentsRepo))
-	idempotentBooking := handlers.NewIdempotentBookingHandler(service.NewIdempotentBookingService(appointmentsServ, appointmentsRepo))
+	bookingService := service.NewIdempotentBookingService(appointmentsServ, appointmentsRepo)
+	idempotentBooking := handlers.NewIdempotentBookingHandler(bookingService)
 	appointmentComment := handlers.NewAppointmentCommentHandler(service.NewAppointmentCommentService(appointmentsRepo))
 	appointmentSearch := handlers.NewAppointmentSearchHandler(service.NewAppointmentSearchService(appointmentsRepo))
 	companyReport := handlers.NewCompanyReportHandler(service.NewCompanyReportService(appointmentsRepo, companiesRepo))
@@ -121,6 +122,7 @@ func New(db *sql.DB, opts Options) http.Handler {
 	mux.HandleFunc("DELETE /clients/{id}", clientsHandlers.DeleteClient)
 	mux.HandleFunc("GET /clients/{id}/stats", appointmentsHandlers.GetClientStats)
 
+	mux.HandleFunc("POST /bookings", handlers.PublicBooking(service.NewPublicBookingService(clientsRepo, bookingService)))
 	mux.HandleFunc("POST /appointments", idempotentBooking.Create)
 	mux.HandleFunc("GET /appointments", appointmentsHandlers.GetAllAppointments)
 	mux.HandleFunc("GET /appointments/search", appointmentSearch.Search)
