@@ -11,6 +11,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		value       any
 	}{
 		{"overlong Unicode name", "name", strings.Repeat("😀", 201)},
+		{"blank name", "name", " "},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
