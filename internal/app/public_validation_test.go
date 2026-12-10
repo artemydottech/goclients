@@ -20,6 +20,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"boolean name", "name", true},
 		{"short phone", "phone", "123456789"},
 		{"overlong phone", "phone", "1234567890123456"},
+		{"null phone", "phone", nil},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
