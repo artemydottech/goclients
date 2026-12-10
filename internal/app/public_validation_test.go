@@ -16,6 +16,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"null name", "name", nil},
 		{"numeric name", "name", 123},
 		{"object name", "name", map[string]any{}},
+		{"array name", "name", []string{}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
