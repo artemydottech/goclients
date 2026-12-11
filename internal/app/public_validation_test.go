@@ -24,6 +24,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"numeric phone", "phone", 1234567890},
 		{"fullwidth phone", "phone", "１２３４５６７８９０"},
 		{"Arabic Indic phone", "phone", "١٢٣٤٥٦٧٨٩٠"},
+		{"punctuation only phone", "phone", "+()-"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
