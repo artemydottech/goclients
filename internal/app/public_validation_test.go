@@ -27,6 +27,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"punctuation only phone", "phone", "+()-"},
 		{"blank phone", "phone", " "},
 		{"array phone", "phone", []string{}},
+		{"object phone", "phone", map[string]any{}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
