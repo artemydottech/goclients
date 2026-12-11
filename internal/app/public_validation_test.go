@@ -29,6 +29,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"array phone", "phone", []string{}},
 		{"object phone", "phone", map[string]any{}},
 		{"boolean phone", "phone", false},
+		{"overlong Unicode comment", "comment", strings.Repeat("😀", 1001)},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
