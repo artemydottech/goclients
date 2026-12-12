@@ -33,6 +33,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"numeric comment", "comment", 12},
 		{"array comment", "comment", []string{}},
 		{"object comment", "comment", map[string]any{}},
+		{"boolean comment", "comment", true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
