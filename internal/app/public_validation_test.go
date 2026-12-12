@@ -36,6 +36,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"boolean comment", "comment", true},
 		{"missing offset starts_at", "starts_at", "2030-01-01T10:00:00"},
 		{"impossible date starts_at", "starts_at", "2030-02-29T10:00:00Z"},
+		{"zero starts_at", "starts_at", "0001-01-01T00:00:00Z"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
