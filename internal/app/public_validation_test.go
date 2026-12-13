@@ -43,6 +43,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"date only starts_at", "starts_at", "2030-01-01"},
 		{"null starts_at", "starts_at", nil},
 		{"numeric starts_at", "starts_at", 123},
+		{"boolean starts_at", "starts_at", false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
