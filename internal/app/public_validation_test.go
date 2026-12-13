@@ -41,6 +41,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"invalid hour starts_at", "starts_at", "2030-01-01T25:00:00Z"},
 		{"invalid minute starts_at", "starts_at", "2030-01-01T10:60:00Z"},
 		{"date only starts_at", "starts_at", "2030-01-01"},
+		{"null starts_at", "starts_at", nil},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
