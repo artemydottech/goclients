@@ -46,6 +46,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"boolean starts_at", "starts_at", false},
 		{"array starts_at", "starts_at", []string{}},
 		{"object starts_at", "starts_at", map[string]any{}},
+		{"zero company_id", "company_id", 0},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
