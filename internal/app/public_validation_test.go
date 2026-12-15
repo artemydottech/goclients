@@ -53,6 +53,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"null company_id", "company_id", nil},
 		{"boolean company_id", "company_id", true},
 		{"array company_id", "company_id", []int{1}},
+		{"object company_id", "company_id", map[string]any{}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
