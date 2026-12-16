@@ -59,6 +59,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"negative employee_id", "employee_id", -1},
 		{"fractional employee_id", "employee_id", 1.5},
 		{"numeric string employee_id", "employee_id", "1"},
+		{"null employee_id", "employee_id", nil},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
