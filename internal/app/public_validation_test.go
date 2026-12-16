@@ -64,6 +64,7 @@ func TestRejectedGuestBookings(t *testing.T) {
 		{"array employee_id", "employee_id", []int{1}},
 		{"object employee_id", "employee_id", map[string]any{}},
 		{"overflow employee_id", "employee_id", 1e30},
+		{"zero service_id", "service_id", 0},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
