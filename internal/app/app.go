@@ -11,6 +11,7 @@ import (
 
 type Options struct {
 	DebugEndpoints bool
+	PublicOnly     bool
 }
 
 func New(db *sql.DB, opts Options) http.Handler {
@@ -77,6 +78,13 @@ func New(db *sql.DB, opts Options) http.Handler {
 	mux.HandleFunc("GET /healthz", healthHandlers.Live)
 	mux.HandleFunc("GET /readyz", healthHandlers.Ready)
 
+	mux.HandleFunc("POST /bookings", handlers.PublicBooking(service.NewPublicBookingService(clientsRepo, bookingService)))
+	mux.HandleFunc("GET /slots", schedulesHandlers.GetFreeSlots)
+
+	if opts.PublicOnly {
+		return mux
+	}
+
 	mux.HandleFunc("POST /users", userHandlers.CreateUser)
 	mux.HandleFunc("GET /users", userHandlers.GetAllUsers)
 	mux.HandleFunc("GET /users/{id}", userHandlers.GetUserById)
@@ -122,7 +130,6 @@ func New(db *sql.DB, opts Options) http.Handler {
 	mux.HandleFunc("DELETE /clients/{id}", clientsHandlers.DeleteClient)
 	mux.HandleFunc("GET /clients/{id}/stats", appointmentsHandlers.GetClientStats)
 
-	mux.HandleFunc("POST /bookings", handlers.PublicBooking(service.NewPublicBookingService(clientsRepo, bookingService)))
 	mux.HandleFunc("POST /appointments", idempotentBooking.Create)
 	mux.HandleFunc("GET /appointments", appointmentsHandlers.GetAllAppointments)
 	mux.HandleFunc("GET /appointments/search", appointmentSearch.Search)
@@ -143,7 +150,6 @@ func New(db *sql.DB, opts Options) http.Handler {
 
 	mux.HandleFunc("PUT /employees/{id}/schedule", schedulesHandlers.SetEmployeeSchedule)
 	mux.HandleFunc("GET /employees/{id}/schedule", schedulesHandlers.GetEmployeeSchedule)
-	mux.HandleFunc("GET /slots", schedulesHandlers.GetFreeSlots)
 	mux.HandleFunc("GET /services/{id}/availability", availability.Search)
 
 	mux.HandleFunc("POST /employees/{id}/time-off", timeOffHandlers.CreateTimeOff)
