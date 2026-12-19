@@ -12,6 +12,7 @@ func TestPublicOnlyExcludesAdministrativeRoutes(t *testing.T) {
 	public := New(nil, Options{PublicOnly: true, DebugEndpoints: true}).(*http.ServeMux)
 	for _, pattern := range []string{
 		"POST /users",
+		"GET /users",
 	} {
 		t.Run(pattern, func(t *testing.T) {
 			method, path, _ := strings.Cut(pattern, " ")
