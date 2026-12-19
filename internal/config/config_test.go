@@ -8,7 +8,7 @@ import (
 
 func clearEnv(t *testing.T) {
 	t.Helper()
-	for _, key := range []string{"PORT", "DB_PATH", "LOG_LEVEL", "MAX_BODY_BYTES", "REMINDER_INTERVAL", "REMINDER_LEAD", "DEBUG_ENDPOINTS"} {
+	for _, key := range []string{"PORT", "DB_PATH", "LOG_LEVEL", "MAX_BODY_BYTES", "REMINDER_INTERVAL", "REMINDER_LEAD", "DEBUG_ENDPOINTS", "PUBLIC_ONLY"} {
 		t.Setenv(key, "")
 	}
 }
@@ -21,6 +21,9 @@ func TestLoadDefaults(t *testing.T) {
 		t.Fatalf("Load: %v", err)
 	}
 
+	if cfg.PublicOnly {
+		t.Fatal("default server must retain administrative routes")
+	}
 	if cfg.Port != "8080" {
 		t.Errorf("Port = %q, want 8080", cfg.Port)
 	}
