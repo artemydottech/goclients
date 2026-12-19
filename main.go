@@ -58,7 +58,7 @@ func main() {
 	}
 	slog.Info("database ready", "path", cfg.DBPath, "schema_version", version)
 
-	handler := app.New(db, app.Options{DebugEndpoints: cfg.DebugEndpoints})
+	handler := app.New(db, app.Options{PublicOnly: cfg.PublicOnly, DebugEndpoints: cfg.DebugEndpoints})
 
 	var background sync.WaitGroup
 	if cfg.ReminderInterval > 0 {
