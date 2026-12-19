@@ -134,3 +134,18 @@ func TestDebugEndpointsAreOffByDefault(t *testing.T) {
 		t.Error("DEBUG_ENDPOINTS=true must turn them on")
 	}
 }
+
+func TestPublicOnly(t *testing.T) {
+	clearEnv(t)
+	for _, raw := range []string{"true", "false"} {
+		t.Setenv("PUBLIC_ONLY", raw)
+		cfg, err := Load()
+		if err != nil || cfg.PublicOnly != (raw == "true") {
+			t.Fatalf("PUBLIC_ONLY=%s: public=%t err=%v", raw, cfg.PublicOnly, err)
+		}
+	}
+	t.Setenv("PUBLIC_ONLY", "typo")
+	if _, err := Load(); err == nil {
+		t.Fatal("invalid public mode accepted")
+	}
+}
