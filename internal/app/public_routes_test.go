@@ -1,0 +1,32 @@
+package app
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+)
+
+func TestPublicOnlyExcludesAdministrativeRoutes(t *testing.T) {
+	full := New(nil, Options{DebugEndpoints: true}).(*http.ServeMux)
+	public := New(nil, Options{PublicOnly: true, DebugEndpoints: true}).(*http.ServeMux)
+	for _, pattern := range []string{
+		"POST /users",
+	} {
+		t.Run(pattern, func(t *testing.T) {
+			method, path, _ := strings.Cut(pattern, " ")
+			req := httptest.NewRequest(method, strings.ReplaceAll(path, "{id}", "1"), nil)
+			if _, got := full.Handler(req); got != pattern {
+				t.Fatalf("full API matched %q, want %q", got, pattern)
+			}
+			if _, got := public.Handler(req); got != "" {
+				t.Fatalf("public API exposed %q", got)
+			}
+			res := httptest.NewRecorder()
+			public.ServeHTTP(res, req)
+			if res.Code != http.StatusNotFound {
+				t.Fatalf("public response: %d", res.Code)
+			}
+		})
+	}
+}
