@@ -20,6 +20,7 @@ type Config struct {
 	ReminderInterval time.Duration
 	ReminderLead     time.Duration
 
+	PublicOnly             bool
 	DebugEndpoints         bool
 	ReminderWebhookURL     string
 	ReminderWebhookSecret  string
@@ -57,6 +58,12 @@ func Load() (Config, error) {
 		return Config{}, fmt.Errorf("REMINDER_INTERVAL cannot be negative, use 0 to turn reminders off")
 	}
 
+	if raw := os.Getenv("PUBLIC_ONLY"); raw != "" {
+		cfg.PublicOnly, err = strconv.ParseBool(raw)
+		if err != nil {
+			return Config{}, fmt.Errorf("PUBLIC_ONLY must be true or false, got %q", raw)
+		}
+	}
 	if raw := os.Getenv("DEBUG_ENDPOINTS"); raw != "" {
 		cfg.DebugEndpoints, err = strconv.ParseBool(raw)
 		if err != nil {
