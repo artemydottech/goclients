@@ -14,6 +14,7 @@ func TestPublicOnlyExcludesAdministrativeRoutes(t *testing.T) {
 		"POST /users",
 		"GET /users",
 		"GET /users/{id}",
+		"DELETE /users/{id}",
 	} {
 		t.Run(pattern, func(t *testing.T) {
 			method, path, _ := strings.Cut(pattern, " ")
