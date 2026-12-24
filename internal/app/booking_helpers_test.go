@@ -75,7 +75,11 @@ func hasSlot(slots []time.Time, want time.Time) bool {
 func newSalon(t *testing.T) salon {
 	t.Helper()
 
-	api := newClient(t)
+	return seedSalon(t, newClient(t))
+}
+
+func seedSalon(t *testing.T, api client) salon {
+	t.Helper()
 	companyID := newCompany(t, api)
 
 	employeeID := api.create("/employees", map[string]any{"company_id": companyID, "name": "Anna", "surname": "Ivanova"})
