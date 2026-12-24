@@ -97,3 +97,9 @@ func TestPublicOnlyExcludesAdministrativeRoutes(t *testing.T) {
 		})
 	}
 }
+
+func TestPublicOnlyHealth(t *testing.T) {
+	api := client{t: t, base: testServer(t, testDB(t), Options{PublicOnly: true}).URL}
+	api.expect("GET", "/healthz", nil, 200)
+	api.expect("GET", "/readyz", nil, 200)
+}
