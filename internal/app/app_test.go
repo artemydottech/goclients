@@ -3,6 +3,7 @@ package app
 import (
 	"bytes"
 	"context"
+	"database/sql"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -18,6 +19,11 @@ import (
 func newServer(t *testing.T) *httptest.Server {
 	t.Helper()
 
+	return testServer(t, testDB(t), Options{})
+}
+
+func testDB(t *testing.T) *sql.DB {
+	t.Helper()
 	db, err := repository.Open(context.Background(), filepath.Join(t.TempDir(), "e2e.db"))
 	if err != nil {
 		t.Fatalf("open: %v", err)
@@ -28,7 +34,12 @@ func newServer(t *testing.T) *httptest.Server {
 		t.Fatalf("migrate: %v", err)
 	}
 
-	server := httptest.NewServer(New(db, Options{}))
+	return db
+}
+
+func testServer(t *testing.T, db *sql.DB, opts Options) *httptest.Server {
+	t.Helper()
+	server := httptest.NewServer(New(db, opts))
 	t.Cleanup(server.Close)
 
 	return server
