@@ -78,6 +78,7 @@ func TestPublicOnlyExcludesAdministrativeRoutes(t *testing.T) {
 		"GET /debug/pprof/cmdline",
 		"GET /debug/pprof/profile",
 		"GET /debug/pprof/symbol",
+		"GET /debug/pprof/trace",
 	} {
 		t.Run(pattern, func(t *testing.T) {
 			method, path, _ := strings.Cut(pattern, " ")
