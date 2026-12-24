@@ -103,3 +103,20 @@ func TestPublicOnlyHealth(t *testing.T) {
 	api.expect("GET", "/healthz", nil, 200)
 	api.expect("GET", "/readyz", nil, 200)
 }
+
+func TestPublicOnlyBooking(t *testing.T) {
+	db := testDB(t)
+	s := seedSalon(t, client{t: t, base: testServer(t, db, Options{}).URL})
+	guest := s
+	guest.api.base = testServer(t, db, Options{PublicOnly: true}).URL
+	if !hasSlot(guest.slots(), s.at(10, 0)) {
+		t.Fatal("missing initial slot")
+	}
+	id := guest.api.create("/bookings", publicInput(s))
+	if hasSlot(guest.slots(), s.at(10, 0)) {
+		t.Fatal("reserved slot still available")
+	}
+	path := "/appointments/" + itoa(id)
+	guest.api.expect("GET", path, nil, 404)
+	s.api.expect("GET", path, nil, 200)
+}
